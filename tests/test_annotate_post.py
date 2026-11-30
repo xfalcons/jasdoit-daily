@@ -60,5 +60,32 @@ class ParseLineTest(unittest.TestCase):
         self.assertEqual(finding.reason, "malformed_ruby")
 
 
+class CounterReadingTest(unittest.TestCase):
+    def check_reading(self, base, reading):
+        post = annotate_post.ParsedPost("counter", 26, ((1, line(base, reading)),))
+        return annotate_post.verify_post(post)
+
+    def test_ten_based_piece_counters_accept_standard_readings(self):
+        for base, prefix in (("十篇", ""), ("二十篇", "に"), ("三十篇", "さん")):
+            for ending in ("じっぺん", "じゅっぺん"):
+                with self.subTest(base=base, reading=prefix + ending):
+                    counts, findings = self.check_reading(base, prefix + ending)
+                    self.assertEqual(findings, [])
+                    self.assertEqual(counts["ok"], counts["regions"])
+
+    def test_unidic_concatenation_does_not_accept_wrong_piece_readings(self):
+        for base, reading in (("十篇", "じゅうへん"), ("二十篇", "にじゅうへん"),
+                              ("三十篇", "さんじゅうへん"), ("十篇", "にじゅっぺん")):
+            with self.subTest(base=base, reading=reading):
+                counts, findings = self.check_reading(base, reading)
+                self.assertEqual(counts["divergent"], 1)
+                self.assertEqual([finding.surface for finding in findings], [base])
+
+    def test_piece_counter_rule_does_not_accept_unrelated_words(self):
+        counts, findings = self.check_reading("十年", "じゅっぺん")
+        self.assertEqual(counts["divergent"], 1)
+        self.assertEqual([finding.surface for finding in findings], ["十年"])
+
+
 if __name__ == "__main__":
     unittest.main()
