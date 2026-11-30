@@ -1386,7 +1386,14 @@ class LivePublishTest(unittest.TestCase):
             self.assertEqual(self.repo.origin_show("main", "data/loop-log.jsonl"), ledger_before)
             self.assert_ambient_untouched()
 
-    def test_pass_pr_retry_restores_pass_title_from_remote_content(self):
+    def test_pass_pr_retry_ignores_a_merged_fail_report(self):
+        report = self.repo.root / "data" / "loop-reviews" / "day-019.md"
+        report.parent.mkdir(parents=True)
+        report.write_text("# Day 019 FAIL\n\nold generate_failed\n", encoding="utf-8")
+        self.assertEqual(self.repo.git("add", "data/loop-reviews/day-019.md").returncode, 0)
+        self.assertEqual(self.repo.git("commit", "-m", "merge old FAIL report").returncode, 0)
+        self.assertEqual(self.repo.git("push", "origin", "main").returncode, 0)
+        self.repo.seed_sha = self.repo.git("rev-parse", "HEAD").stdout.strip()
         with gh_on_path(GhStub(Path(self.tmp.name), fail_create=True)):
             code, loop, _ = run_live(self.repo, FakeRunners(), env={"AUTO_PUSH_N3": "false"})
             self.assertEqual(code, 2)
