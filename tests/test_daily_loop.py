@@ -168,14 +168,14 @@ class FakeRunners:
         self.verify_models.append(model)
         rc = self._next(self.verify_codes, "verify")
         stdout = ""
-        if rc in (0, 3):
-            verdict = "PASS" if rc == 0 else "FLAG"
+        if rc in (0, 2, 3):
+            verdict = {0: "PASS", 2: "FAIL", 3: "FLAG"}[rc]
             stdout = (f"VERDICT: {verdict}\n\n"
                       "1. **位置：** 文法解說\n"
                       "   **問題：** 說法過絕對。\n"
                       "   **建議：** 說明成立條件。\n"
                       f'META {{"stage": "verify", "verdict": "{verdict}"}}')
-        return rc, stdout, "", {"cost_usd": 0.004} if rc in (0, 3) else None
+        return rc, stdout, "", {"cost_usd": 0.004} if rc in (0, 2, 3) else None
 
     def tts(self, post):
         rc = self._next(self.tts_codes, "tts")
@@ -1037,16 +1037,22 @@ class GhStub:
     """Executable `gh` stand-in: pr-list answers [], pr-create prints a URL
     (or fails) and logs its arguments."""
 
-    def __init__(self, tmp: Path, fail_create: bool = False):
+    def __init__(self, tmp: Path, fail_create: bool = False, existing_pr: bool = False):
         self.log = tmp / "gh-calls.log"
         fail = "true" if fail_create else "false"
+        prs = '[{"url":"https://github.com/example/jasdoit-daily/pull/7"}]' if existing_pr else "[]"
         bindir = tmp / "gh-bin"
         bindir.mkdir(exist_ok=True)
         self.script = bindir / "gh"
         self.script.write_text(
             "#!/bin/sh\n"
             f'echo "$*" >> {self.log}\n'
-            'if [ "$1" = "pr" ] && [ "$2" = "list" ]; then echo "[]"; exit 0; fi\n'
+            'previous=""\n'
+            'for argument in "$@"; do\n'
+            f'  if [ "$previous" = "--body-file" ]; then cat "$argument" >> {self.log}; fi\n'
+            '  previous="$argument"\n'
+            'done\n'
+            f'if [ "$1" = "pr" ] && [ "$2" = "list" ]; then echo \'{prs}\'; exit 0; fi\n'
             "if [ \"$1\" = \"pr\" ] && [ \"$2\" = \"create\" ]; then\n"
             f"  if {fail}; then echo 'gh: create failed' >&2; exit 1; fi\n"
             "  echo 'https://github.com/example/jasdoit-daily/pull/7'\n"
@@ -1271,9 +1277,9 @@ class LivePublishTest(unittest.TestCase):
             self.assertEqual(annotation["post_sha256"], daily_loop.sha256_text(published))
             self.assert_ambient_untouched()
 
-    def test_fail_commits_ledger_and_state_only(self):
+    def test_generate_fail_opens_report_only_pr_and_keeps_fail_ledger(self):
         runners = FakeRunners(generate=[4, 4])
-        with gh_on_path(GhStub(Path(self.tmp.name))):
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
             code, loop, transcript = run_live(self.repo, runners)
             self.assertEqual(code, 2)
             self.assertEqual(loop.result, "fail")
@@ -1285,6 +1291,138 @@ class LivePublishTest(unittest.TestCase):
             ledger = [json.loads(l) for l in
                       self.repo.origin_show("main", "data/loop-log.jsonl").splitlines()]
             self.assertEqual(ledger[0]["result"], "fail")
+            self.assertEqual(len(stub.create_calls()), 1)
+            log = stub.log.read_text(encoding="utf-8")
+            self.assertIn("--title loop: day 019 FAIL", log)
+            self.assertIn("generate_failed", log)
+            changed = self.repo.origin_git(
+                "diff", "--name-only", self.repo.seed_sha, "loop/day-019").stdout.splitlines()
+            self.assertEqual(changed, ["data/loop-reviews/day-019.md"])
+            report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+            self.assertIn(report.strip(), log)
+            self.assertNotIn("tts", runners.calls)
+            self.assert_ambient_untouched()
+
+    def test_verifier_fail_pr_preserves_findings_and_draft_without_publishing(self):
+        runners = FakeRunners(verify=[2])
+        runners.draft_text += "\n```python\nprint('draft example')\n```\n"
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
+            code, loop, _ = run_live(self.repo, runners)
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.result, "fail")
+            self.assertEqual(len(stub.create_calls()), 1)
+            report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+            self.assertIn("verifier_fail", report)
+            self.assertIn("## verifier findings", report)
+            self.assertIn("VERDICT: FAIL", report)
+            self.assertIn("說法過絕對", report)
+            self.assertIn("print('draft example')", report)
+            self.assertRegex(report, r"(?m)^`{4,}markdown$")
+            self.assertNotIn("META {", report)
+            self.assertNotIn("tts", runners.calls)
+            changed = self.repo.origin_git(
+                "diff", "--name-only", self.repo.seed_sha, "loop/day-019").stdout.splitlines()
+            self.assertEqual(changed, ["data/loop-reviews/day-019.md"])
+            self.assertNotEqual(self.repo.origin_git(
+                "show", "main:data/loop-reviews/day-019.md").returncode, 0)
+            self.assert_ambient_untouched()
+
+    def test_annotation_fail_pr_preserves_reading_evidence(self):
+        runners = FakeRunners(annotate=[2, 2], findings=[DIVERGENT_FINDING])
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
+            code, loop, _ = run_live(self.repo, runners)
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.reasons, ["revision_failed"])
+            self.assertEqual(len(stub.create_calls()), 1)
+            report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+            self.assertIn("unattested_reading", report)
+            self.assertIn("教室", report)
+            self.assertIn("キョウシツ", report)
+            self.assertNotIn("tts", runners.calls)
+            self.assert_ambient_untouched()
+
+    def test_gate_fail_pr_preserves_hard_rule_evidence(self):
+        runners = FakeRunners()
+
+        def failing_gate(post, json_out):
+            runners.calls.append("gate")
+            json_out.write_text(json.dumps({"posts": [{"checks": [{
+                "check": "length.maximum", "severity": "hard", "state": "issue",
+                "evidence": [{"actual": 400, "maximum": 330}],
+            }]}]}), encoding="utf-8")
+            return 2, "", "", None
+
+        runners.gate = failing_gate
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
+            code, loop, _ = run_live(self.repo, runners)
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.reasons, ["gate_fail"])
+            self.assertEqual(len(stub.create_calls()), 1)
+            report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+            self.assertIn("gate-draft.json", report)
+            self.assertIn('"length.maximum"', report)
+            self.assertIn('"actual": 400', report)
+            self.assertIn("失敗階段：`gate`", report)
+            self.assertNotIn("tts", runners.calls)
+            self.assert_ambient_untouched()
+
+    def test_fail_pr_create_retry_reuses_report_and_original_verdict(self):
+        with gh_on_path(GhStub(Path(self.tmp.name), fail_create=True)):
+            code, _, _ = run_live(self.repo, FakeRunners(verify=[2]))
+            self.assertEqual(code, 2)
+        ledger_before = self.repo.origin_show("main", "data/loop-log.jsonl")
+        report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+        runners = FakeRunners()
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
+            code, loop, transcript = run_live(self.repo, runners)
+            self.assertEqual(code, 0)
+            self.assertEqual(loop.result, "noop")
+            self.assertEqual(runners.calls, [])
+            self.assertIn("progress: resume_pr", transcript)
+            self.assertEqual(len(stub.create_calls()), 2)
+            log = stub.log.read_text(encoding="utf-8")
+            self.assertEqual(log.count("--title loop: day 019 FAIL"), 2)
+            self.assertEqual(log.count(report.strip()), 2)
+            self.assertEqual(self.repo.origin_show("main", "data/loop-log.jsonl"), ledger_before)
+            self.assert_ambient_untouched()
+
+    def test_pass_pr_retry_ignores_a_merged_fail_report(self):
+        report = self.repo.root / "data" / "loop-reviews" / "day-019.md"
+        report.parent.mkdir(parents=True)
+        report.write_text("# Day 019 FAIL\n\nold generate_failed\n", encoding="utf-8")
+        self.assertEqual(self.repo.git("add", "data/loop-reviews/day-019.md").returncode, 0)
+        self.assertEqual(self.repo.git("commit", "-m", "merge old FAIL report").returncode, 0)
+        self.assertEqual(self.repo.git("push", "origin", "main").returncode, 0)
+        self.repo.seed_sha = self.repo.git("rev-parse", "HEAD").stdout.strip()
+        with gh_on_path(GhStub(Path(self.tmp.name), fail_create=True)):
+            code, loop, _ = run_live(self.repo, FakeRunners(), env={"AUTO_PUSH_N3": "false"})
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.result, "pass")
+        runners = FakeRunners()
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
+            code, loop, _ = run_live(self.repo, runners)
+            self.assertEqual(code, 0)
+            self.assertEqual(loop.result, "noop")
+            self.assertEqual(runners.calls, [])
+            self.assertEqual(stub.log.read_text(encoding="utf-8").count(
+                "--title loop: day 019 PASS"), 2)
+            self.assert_ambient_untouched()
+
+    def test_existing_fail_pr_does_not_regenerate_or_open_another_pr(self):
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
+            code, _, _ = run_live(self.repo, FakeRunners(generate=[4, 4]))
+            self.assertEqual(code, 2)
+            self.assertEqual(len(stub.create_calls()), 1)
+        report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+        runners = FakeRunners()
+        with gh_on_path(GhStub(Path(self.tmp.name), existing_pr=True)) as stub:
+            code, loop, transcript = run_live(self.repo, runners)
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.reasons, ["pending_pr"])
+            self.assertEqual(runners.calls, [])
+            self.assertIn("progress: pending_pr", transcript)
+            self.assertEqual(len(stub.create_calls()), 1)
+            self.assertEqual(self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md"), report)
             self.assert_ambient_untouched()
 
     def test_pr_create_failure_keeps_verdict_records_event_and_exits_two(self):
@@ -1309,12 +1447,16 @@ class LivePublishTest(unittest.TestCase):
     def test_live_run_refuses_fake_env(self):
         fake = str(FIXTURES / "day-019-chiisana-shouri-wo-iwau.md")
         runners = FakeRunners()
-        with gh_on_path(GhStub(Path(self.tmp.name))):
+        with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
             code, loop, transcript = run_live(self.repo, runners,
                                               env={"GEN_FAKE_PATH": fake})
             self.assertEqual(code, 2)
             self.assertEqual(loop.reasons, ["fake_mode_in_live"])
             self.assertEqual(runners.calls, [])
+            self.assertEqual(len(stub.create_calls()), 1)
+            report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+            self.assertIn("失敗階段：`select`", report)
+            self.assertNotIn("## 未發布草稿", report)
             self.assertEqual(self.repo.origin_subjects()[0], "loop: day 019 fail ledger")
 
     def test_live_run_refuses_fake_stage_metadata(self):
@@ -1354,7 +1496,7 @@ class LivePublishTest(unittest.TestCase):
             self.assertEqual(stub.create_calls(), [])
             self.assert_ambient_untouched()
 
-    def test_revision_violation_commits_the_ledger_only(self):
+    def test_revision_violation_opens_report_without_the_rejected_draft(self):
         runners = FakeRunners(annotate=[2, 0])
         runners.revise_text = lambda text: text.replace("百日挑戰", "二百日挑戰", 1)
         with gh_on_path(GhStub(Path(self.tmp.name))) as stub:
@@ -1365,9 +1507,11 @@ class LivePublishTest(unittest.TestCase):
             main_posts = self.repo.origin_git("ls-tree", "--name-only",
                                               "main:source/_posts").stdout.split()
             self.assertFalse(any(n.startswith("day-019-") for n in main_posts), msg=main_posts)
-            self.assertEqual(
-                self.repo.origin_git("branch", "--list", "loop/day-019*").stdout.split(), [])
-            self.assertEqual(stub.create_calls(), [])
+            self.assertEqual(len(stub.create_calls()), 1)
+            report = self.repo.origin_show("loop/day-019", "data/loop-reviews/day-019.md")
+            self.assertIn("revision_violation", report)
+            self.assertIn("百日挑戰", report)
+            self.assertNotIn("二百日挑戰", report)
             self.assert_ambient_untouched()
 
     def test_live_run_refuses_revise_fake_env(self):

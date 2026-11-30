@@ -41,6 +41,12 @@ BASE_SCRIPT = re.compile(f"[{KANJI_CLASS}ぁ-ゖァ-ヶー0-9０-９]+")
 # 六分 and 鬱憤 never take these forms, so a wrong reading still differs.
 READING_VARIANTS = ((re.compile("じっぷん"), "じゅっぷん"),
                     (re.compile("ゅっぷん"), "ゅうふん"))
+TEN_BASED_HEN_READINGS = {
+    f"{kanji}十篇": (f"{kana}じっぺん", f"{kana}じゅっぺん")
+    for kanji, kana in (("", ""), ("二", "に"), ("三", "さん"), ("四", "よん"),
+                        ("五", "ご"), ("六", "ろく"), ("七", "なな"),
+                        ("八", "はち"), ("九", "きゅう"))
+}
 KANA_SCRIPT = re.compile(r"[ぁ-ゖァ-ヶー]")
 KANA_SEQ = re.compile(r"[ぁ-ゖァ-ヶー]+")
 KANJI_RE = re.compile(f"[{KANJI_CLASS}]")
@@ -61,6 +67,7 @@ LONG_VOWEL_OF = {"a": "あ", "i": "い", "u": "う", "e": "え", "o": "う"}
 Verdict = Literal["ok", "divergent", "low_confidence"]
 Reason = Literal[
     "contextual_match",
+    "counter_match",
     "attested_variant",
     "pykakasi_only",
     "pykakasi_conflict",
@@ -70,6 +77,7 @@ Reason = Literal[
 ]
 VERDICT_OF_REASON: dict[Reason, Verdict] = {
     "contextual_match": "ok",
+    "counter_match": "ok",
     "attested_variant": "ok",
     "pykakasi_only": "low_confidence",
     "pykakasi_conflict": "low_confidence",
@@ -362,6 +370,12 @@ def verdict(plain: str, region: Region) -> RegionVerdict:
     unidic_reading = None if unidic_missing else "".join(
         t.kana if t.kana is not None else to_katakana(t.surface) for t in region.tokens
     )
+    counter_readings = TEN_BASED_HEN_READINGS.get(region.surface)
+    if counter_readings is not None:
+        evidence = Evidence(assembled, unidic_reading, token_surfaces, (), None)
+        if normalize(assembled) in counter_readings:
+            return RegionVerdict("ok", "counter_match", evidence)
+        return RegionVerdict("divergent", "unattested_reading", evidence)
     if unidic_missing:
         pykakasi = pykakasi_reading(region.surface)
         reason = "pykakasi_only" if agrees(pykakasi, assembled) else "pykakasi_conflict"
@@ -407,7 +421,7 @@ def verify_post(post: ParsedPost) -> tuple[dict, list[Finding]]:
                     Finding(s.line, s.start, s.surface, s.rt, rv.verdict, rv.reason, rv.evidence)
                     for s in region.spans
                 )
-    ok_contextual = by_reason["contextual_match"]
+    ok_contextual = by_reason["contextual_match"] + by_reason["counter_match"]
     ok_attested = by_reason["attested_variant"]
     low = sum(n for r, n in by_reason.items() if VERDICT_OF_REASON[r] == "low_confidence")
     divergent = sum(n for r, n in by_reason.items() if VERDICT_OF_REASON[r] == "divergent")

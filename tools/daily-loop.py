@@ -605,7 +605,7 @@ def clean_verifier_output(stdout: str) -> str:
 @dataclass(frozen=True)
 class VerifierReport:
     model: str
-    verdict: Literal["PASS", "FLAG"]
+    verdict: Literal["PASS", "FLAG", "FAIL"]
     text: str
 
 
@@ -653,13 +653,48 @@ class Loop:
         self.flagged = True
 
     def verifier_section(self) -> str:
-        # Findings ride the FLAG PR body so review reads them there, not
-        # in the Actions transcript.
         if not self.verifier_reports:
             return ""
         parts = [f"## verifier {report.model}\n\n{report.text}"
                  for report in self.verifier_reports]
         return "\n\n## verifier findings\n\n" + "\n\n".join(parts)
+
+    def failure_report(self) -> str:
+        def fenced(text: str, language: str) -> str:
+            width = max([2, *(len(run) for run in re.findall(r"`+", text))]) + 1
+            fence = "`" * width
+            return f"{fence}{language}\n{text.rstrip()}\n{fence}"
+
+        record = self.record_dict
+        parts = [f"# Day {self.day:03d} FAIL 審查報告",
+                 "本次執行失敗。草稿與診斷僅供人工排查，merge 本 PR 不會發布文章。",
+                 f"失敗階段：`{record['stage_reached']}`\n\n"
+                 f"原因：{', '.join(self.reasons)}",
+                 "## 執行紀錄\n\n" + fenced(
+                     json.dumps(record, ensure_ascii=False, indent=2), "json")]
+        server, repository, run_id = (self.env.get(key) for key in
+                                     ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"))
+        if server and repository and run_id:
+            parts.insert(2, f"[查看本次 Actions log]({server.rstrip('/')}/{repository}/actions/runs/{run_id})")
+        if self.verifier_reports:
+            parts.append(self.verifier_section().strip())
+        reports = sorted(self.sandbox.glob("gate-*.json"))
+        stem = getattr(self, "stem", None)
+        if stem:
+            reports.append(self.sandbox / "data" / "annotations" / f"{stem}.json")
+        for report in reports:
+            if report.is_file():
+                text = report.read_text(encoding="utf-8")
+                try:
+                    text = json.dumps(json.loads(text), ensure_ascii=False, indent=2)
+                except ValueError:
+                    pass
+                parts.append(f"## 診斷 `{report.relative_to(self.sandbox)}`\n\n" + fenced(text, "json"))
+        draft = getattr(self, "post", self.sandbox / "draft-raw.md")
+        if draft.is_file():
+            parts.append("## 未發布草稿\n\n" + fenced(
+                draft.read_text(encoding="utf-8"), "markdown"))
+        return "\n\n".join(parts) + "\n"
 
     def record(self, ts: str) -> dict:
         return {
@@ -761,11 +796,11 @@ class Loop:
             self.echo(stdout, stderr)
             if self.live and meta and meta.get("fake"):
                 raise FailRun("fake_mode_in_live")
-            if rc in (0, 3):
+            if rc in (0, 2, 3):
                 text = clean_verifier_output(stdout)
                 if text:
                     self.verifier_reports.append(
-                        VerifierReport(model, "PASS" if rc == 0 else "FLAG", text))
+                        VerifierReport(model, {0: "PASS", 2: "FAIL", 3: "FLAG"}[rc], text))
             if rc == 4:
                 self.flag("verifier_unavailable")
             elif rc == 2:
@@ -957,18 +992,6 @@ def git_env(pat: str | None) -> dict:
 
 
 class Publisher:
-    """Live-only. Never commits, checks out or pushes the ambient checkout:
-    every commit is built in a throwaway worktree created from the fetched
-    origin/main, so a stale or dirty local tree cannot leak into a publish.
-
-    PASS: one content commit (post, annotation, ledger with the run record)
-    pushed to main, then one ledger commit (publish event, engine state).
-    FLAG: the ledger commit (record, engine state) lands on main before any
-    content push, so the verdict survives a crash at every later point; the
-    content commit (post and annotation only, never the ledger) is pushed to
-    loop/day-NNN with a PR whose body carries the publish event. FAIL:
-    exactly one ledger commit with engine state (Ruling B)."""
-
     def __init__(self, loop: Loop):
         self.loop = loop
         self.repo = loop.repo_root
@@ -985,15 +1008,38 @@ class Publisher:
         pat = self.loop.env.get("LOOP_PAT")
         if pat:
             env["GH_TOKEN"] = pat
-        proc = subprocess.run(
-            ["gh", "pr", "create", "--head", branch, "--title", title, "--body", body],
-            capture_output=True, text=True, env=env, cwd=str(self.repo),
-        )
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".md") as body_file:
+            body_file.write(body)
+            body_file.flush()
+            proc = subprocess.run(
+                ["gh", "pr", "create", "--head", branch, "--title", title,
+                 "--body-file", body_file.name],
+                capture_output=True, text=True, env=env, cwd=str(self.repo),
+            )
         if proc.returncode != 0:
             self.loop.say(f"gh pr create failed: {proc.stderr.strip()[:300]}")
             return None
         lines = proc.stdout.strip().splitlines()
         return lines[-1] if lines else None
+
+    def resume_pr(self, branch: str) -> str | None:
+        self.git("fetch", "origin", branch)
+        paths = self.git("ls-tree", "-r", "--name-only", "FETCH_HEAD", "--", "source/_posts")
+        post_rel = next((path for path in paths.stdout.splitlines()
+                         if Path(path).name.startswith(f"day-{self.loop.day:03d}-")), None)
+        if post_rel is None:
+            report = self.git("show", f"FETCH_HEAD:data/loop-reviews/day-{self.loop.day:03d}.md",
+                              check=False)
+            if report.returncode == 0:
+                return self.gh_pr(branch, f"loop: day {self.loop.day:03d} FAIL", report.stdout)
+            raise FailRun("progress_check_failed")
+        post = self.git("show", f"FETCH_HEAD:{post_rel}").stdout
+        status = re.search(r"^status: (pass|flag)\s*$", post, re.M)
+        if status is None:
+            raise FailRun("progress_check_failed")
+        verdict = status[1].upper()
+        return self.gh_pr(branch, f"loop: day {self.loop.day:03d} {verdict}",
+                          f"engine resume: PR for day {self.loop.day:03d} ({verdict})")
 
     def fetch_main(self) -> None:
         self.git("fetch", "origin", "main")
@@ -1048,18 +1094,13 @@ class Publisher:
         wt = self.open_worktree()
         base = self.git("rev-parse", "HEAD", cwd=wt).stdout.strip()
         try:
-            if loop.result == "fail":
-                files = self.ledger_files(wt, state, state_changed)
-                self.wt_commit(wt, files, f"loop: {day_tag} fail ledger")
-                self.wt_push(wt, "HEAD:main")
-                loop.stage_done("publish")
-                return event
-            if local_published(wt, loop.day):
+            if loop.result != "fail" and local_published(wt, loop.day):
                 event["error"] = "remote_already_published"
                 loop.stage_done("publish")
                 return event
-            post_rel = f"source/_posts/{loop.stem}.md"
-            ann_rel = f"data/annotations/{loop.stem}.json"
+            if loop.result != "fail":
+                post_rel = f"source/_posts/{loop.stem}.md"
+                ann_rel = f"data/annotations/{loop.stem}.json"
             veto = loop.env.get("AUTO_PUSH_N3") == "false"
             if loop.result == "pass" and not veto:
                 self.materialize(post_rel, wt)
@@ -1084,20 +1125,33 @@ class Publisher:
             files = self.ledger_files(wt, state, state_changed)
             self.wt_commit(wt, files, f"loop: {day_tag} {loop.result} ledger")
             self.wt_push(wt, "HEAD:main")
+            if loop.result == "fail" and any(reason in loop.reasons for reason in
+                                             ("pending_pr", "progress_check_failed")):
+                loop.stage_done("publish")
+                return event
             # The branch bases on the exact fetched main, not on the ledger
             # commit just pushed, so it never carries ledger changes.
             self.git("checkout", "--detach", base, cwd=wt)
-            self.materialize(post_rel, wt)
-            self.materialize(ann_rel, wt)
-            self.wt_commit(wt, [post_rel, ann_rel],
-                           f"content: {day_tag} post (engine {loop.result})")
+            if loop.result == "fail":
+                report_rel = f"data/loop-reviews/day-{loop.day:03d}.md"
+                report = loop.sandbox / report_rel
+                report.parent.mkdir(parents=True, exist_ok=True)
+                body = loop.failure_report()
+                report.write_text(body, encoding="utf-8")
+                self.materialize(report_rel, wt)
+                self.wt_commit(wt, [report_rel], f"loop: {day_tag} fail review report")
+            else:
+                self.materialize(post_rel, wt)
+                self.materialize(ann_rel, wt)
+                self.wt_commit(wt, [post_rel, ann_rel],
+                               f"content: {day_tag} post (engine {loop.result})")
+                body = (f"engine {loop.result}: {day_tag}\n"
+                        f"reasons: {', '.join(loop.reasons) or '-'}\n"
+                        f"record: {json.dumps(loop.record_dict, ensure_ascii=False)}\n"
+                        "publish: event line rides this PR body, not the ledger"
+                        + loop.verifier_section())
             self.wt_push(wt, f"HEAD:refs/heads/{branch}")
-            pr_url = self.gh_pr(branch, f"loop: {day_tag} {loop.result.upper()}",
-                                f"engine {loop.result}: {day_tag}\n"
-                                f"reasons: {', '.join(loop.reasons) or '-'}\n"
-                                f"record: {json.dumps(loop.record_dict, ensure_ascii=False)}\n"
-                                "publish: event line rides this PR body, not the ledger"
-                                + loop.verifier_section())
+            pr_url = self.gh_pr(branch, f"loop: {day_tag} {loop.result.upper()}", body)
             event["pr_url"] = pr_url
             if pr_url is None:
                 # Content is on the pushed branch; rerunning the day resumes
@@ -1244,8 +1298,7 @@ def run_engine(args, env, out=sys.stdout, repo_root: Path | None = None,
                 raise FailRun("pending_pr")
             elif progress == "resume_pr":
                 publisher = Publisher(loop)
-                url = publisher.gh_pr(f"loop/day-{day:03d}", f"loop: day {day:03d} FLAG",
-                                      f"engine resume: PR for day {day:03d}")
+                url = publisher.resume_pr(f"loop/day-{day:03d}")
                 loop.say(f"resume: PR {url or 'creation failed'}")
                 if url is None:
                     raise FailRun("pr_create_failed")
@@ -1295,7 +1348,8 @@ def run_engine(args, env, out=sys.stdout, repo_root: Path | None = None,
         loop.say("publish: nothing to publish (noop)")
     else:
         if loop.result == "fail":
-            would = "commit data/loop-log.jsonl (+engine-state) only (Ruling B)"
+            would = (f"commit the ledger on main, then branch loop/day-{day:03d} with "
+                     "a review report only and open a FAIL PR")
         elif loop.result == "flag":
             would = (f"commit the ledger on main, then branch loop/day-{day:03d} with "
                      "post+annotation and open a PR")

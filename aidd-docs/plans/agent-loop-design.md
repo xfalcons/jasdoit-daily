@@ -88,7 +88,7 @@ description: "..."
 解釋備註（2026-11-21，引擎實作 ruling；operator 可否決）：
 
 - **Ruling A（N3 詞表縫隙）**：`required_external` 的 `n3_vocabulary` 尚無 deterministic 檢查；補齊前，跨模型 verifier 的 prompt 含「N3 適切性」審查項，verifier 完成 PASS 即視為該 run 的 N3 檢查閉合，gate verdict 不再被 unresolved `n3_vocabulary` 壓成 FLAG。若 operator 否決：設定 `AUTO_PUSH_N3=false`，引擎 PASS 改走 branch＋PR 而非 push main（`tools/daily-loop.py` 內建，一行 env）。
-- **Ruling B（FAIL 不 commit）**：§2 stage 6「FAIL → 不 commit」指站上內容（post／annotation）不進 repo。`data/loop-log.jsonl` 與 `data/engine-state.json` 是管線狀態而非站內容（pages.yml 輸出不受影響），FAIL run 允許 commit、且僅 commit 這兩個檔案；降級（§5）的連敗計數因此有跨 run 的持久歷史。
+- **Ruling B（FAIL 不發布內容，2026-11-30 修訂）**：§2 stage 6「FAIL → 不 commit」指站上內容（post／annotation）不進 repo。main 只 commit `data/loop-log.jsonl` 與必要的 `data/engine-state.json`，保留降級（§5）的跨 run 歷史。另在 `loop/day-NNN` 建立 report-only FAIL PR，唯一新增檔案為 `data/loop-reviews/day-NNN.md`，保存可用診斷及內嵌草稿；即使 merge 也不會新增站上文章。run verdict 仍為 FAIL，exit 2。
 - **讀音語意（修訂 §2 stage 3 與本節的衝突）**：`divergent` → FAIL、`low_confidence` → FLAG，與已上線的 `tools/gate-post.py` 行為一致；§2 stage 3 表列已同步修正（2026-11-21）。
 
 ## 4. 冪等與補賽
