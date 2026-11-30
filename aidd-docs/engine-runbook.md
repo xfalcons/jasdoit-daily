@@ -7,7 +7,7 @@
 ## 0. 詞彙
 
 - **Arming**：`ENGINE_LIVE` repo variable ＝ `"true"` 時 schedule 才會 live；dispatch 只有勾 `live` input 才 live；其他一律 dry-run（含本機不帶 `--live` 的執行）。
-- **Verdict**：PASS → push main 直接發布；FLAG → `loop/day-NNN` branch ＋ PR 進 review queue（verifier findings 直接附在 PR body 的 `## verifier findings` 區塊，不用翻 Actions log）；FAIL → 不出內容，只 commit log（Ruling B），Actions email 會通知。判準（2026-11-25 校準）：FLAG 只留會讓學習者學錯的內容（誤導性解說、中文詞誤標日語讀音、同形異義混淆、示範錯誤用法）；JLPT 級別疑慮與語感建議只進 findings，不影響 verdict。
+- **Verdict**：PASS → push main 直接發布；FLAG → `loop/day-NNN` branch ＋ PR 進 review queue（verifier findings 直接附在 PR body 的 `## verifier findings` 區塊）；FAIL → main 只 commit ledger 與必要的 engine state，另開同名 branch 的 report-only PR。FAIL 報告保存原因、失敗階段、可用的 verifier、gate、annotation 診斷與未發布草稿，run 仍 exit 2。判準（2026-11-25 校準）：FLAG 只留會讓學習者學錯的內容（誤導性解說、中文詞誤標日語讀音、同形異義混淆、示範錯誤用法）；JLPT 級別疑慮與語感建議只進 findings，不影響 verdict。
 - **Degrade**：live 連 3 天 FAIL（主題表連續日期）→ `data/engine-state.json` 記 `degraded: true`，之後 schedule 一律強制 dry；手動 dispatch 連 2 天 PASS 才恢復。
 
 ## 1. 本機 `.env`（gitignored；與 Actions secrets 同名）
@@ -108,6 +108,12 @@ gh variable set AUTO_PUSH_N3 --body "false"
 
 文章最末的「AI 校稿紀錄」預設收合，讀者可展開各模型的 verdict 與完整意見。PASS 報告也會保留。這是校稿當時的原始紀錄，文章可能已修訂，不代表作者已採納全部建議。人工決定記在 PR，原始報告留在 Frontmatter `verifier_reports`，不要覆寫成修訂後的判斷。舊文章沒有報告時不顯示區塊。
 
+### 6.3 排查 FAIL PR
+
+打開 `loop: day NNN FAIL`，直接讀 PR body 的原因與診斷。相同報告存在 `data/loop-reviews/day-NNN.md`，草稿內嵌於 Markdown code block。FAIL PR 不新增 `source/_posts` 或 annotation，merge 報告也不會發布文章。TTS 前已失敗的 run 不會繼續產音或上傳。
+
+generate 或 select 失敗、尚無草稿時，仍會開報告 PR。若只是建立 PR 失敗，重跑同一天會沿用遠端報告與 FAIL 標題補開 PR，不重新生成。有開著的 PR 時不另開一份。修好原因、要重新產生該日文章時，先關閉舊 PR 並刪除 `loop/day-NNN` branch，再 dispatch 該 day。
+
 ## 7. 補賽（backfill）與手動補音（補音不改正文）
 
 - 補賽過去缺文：Actions → Daily loop → Run workflow → `day` 填過去天數、勾 `live`。僅限主題表已填且「該 day 貼文不存在」的日子（存在 → noop，引擎永不改歷史）。
@@ -151,11 +157,13 @@ python3 -c "import json;print(json.load(open('data/annotations/day-018-nakama-no
 | `verifier_vendor` FLAG | 某個 verifier lane 與 `GEN_MODEL` 同廠或格式錯（需 `vendor/model`）；該 lane 被跳過，run 走 PR。全部 lane 都同廠＝無跨模型審校。改成不同廠 |
 | live FLAG `tts_failed` 且 `audio_url` 空 | `R2_PUBLIC_BASE` 未設（§2）或 TTS render／upload 重試後仍敗；走 PR 不 push main，之後依 §7 補音 |
 | gold replay 紅 | 套件或 Python 版本漂移；見 §9 |
-| `revision_failed` FAIL | 標註 divergent 後已修訂一次，複檢仍 divergent（或修訂工具本身失敗）；看 transcript 的 finding 行（`L<行>:<欄>` 與 unidic 證據），重跑 dispatch，連續出現則照 §8 走手動期 |
-| `revision_violation` FAIL | 修訂稿動了 `<rt>` 讀音以外的文字，引擎已拒絕（transcript 標出行號）；重跑 dispatch，連續出現再調 `build_revision_prompt` |
+| `revision_failed` FAIL | 標註 divergent 後已修訂一次，複檢仍 divergent（或修訂工具本身失敗）；看 FAIL PR 的 annotation finding 與 unidic 證據，依 §6.3 重新產生，連續出現則照 §8 走手動期 |
+| `revision_violation` FAIL | 修訂稿動了 `<rt>` 讀音以外的文字，引擎已拒絕；看 FAIL PR 的原因與草稿，完整行號在 Actions log。依 §6.3 重新產生，連續出現再調 `build_revision_prompt` |
 | 本機 dry-run 在 generate 報 `CERTIFICATE_VERIFY_FAILED` | uv 管的 Python 在 macOS 不讀系統 Keychain 的 CA 憑證；帶 `SSL_CERT_FILE=/etc/ssl/cert.pem` 重跑。CI 的 Ubuntu 有系統憑證，不受影響 |
 
 ## 11. 讀音修訂（單次）與成本上限
+
+「十篇」到「九十篇」的量詞讀音按字面語境判斷，接受「じっぺん／じゅっぺん」的促音半濁音形式，拒絕 UniDic 逐詞拼接出的「じゅうへん」。這項規則計入 `ok_contextual`，不改全域 `normalize()`，也不將量詞規則標為 JMdict 證據。
 
 - 標註回報 divergent 時，引擎先做恰好一次讀音修訂（`tools/generate-post.py --revise`，模型同 `GEN_MODEL`），只改被標記 ruby 的 `<rt>` 讀音，再重跑標註。仍 divergent 才 FAIL（`revision_failed`）；改到讀音以外的文字直接 FAIL（`revision_violation`）。
 - 成本：2026-11-22 四次真實 dry-run 實測（glm-5.3 生成與修訂、gpt-6.1-sol 驗證），單次生成 US$0.06–0.15（隨輸出長度變動），修訂 US$0.03–0.05，驗證 US$0.02。走完全程的 run 實測 US$0.13，最壞情況約 US$0.22；原估的 US$0.15 上限已被單次生成突破過，不再當上限用。ledger 的 `cost_usd` 是合計。2026-11-24 起 GEN 換 anthropic/claude-opus-5.5、verify 加 `VERIFY_MODEL2`（glm-5.3 驗證費趨近零，OpenRouter 報價 in $4/M、out $20/M 對比 glm-5.3 的 $0.07/$1.4），生成成本會高於上列實測，以 ledger 為準。
