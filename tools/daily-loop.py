@@ -992,19 +992,6 @@ def git_env(pat: str | None) -> dict:
 
 
 class Publisher:
-    """Live-only. Never commits, checks out or pushes the ambient checkout:
-    every commit is built in a throwaway worktree created from the fetched
-    origin/main, so a stale or dirty local tree cannot leak into a publish.
-
-    PASS: one content commit (post, annotation, ledger with the run record)
-    pushed to main, then one ledger commit (publish event, engine state).
-    FLAG: the ledger commit (record, engine state) lands on main before any
-    content push, so the verdict survives a crash at every later point; the
-    content commit (post and annotation only, never the ledger) is pushed to
-    loop/day-NNN with a PR whose body carries the publish event. FAIL:
-    the ledger lands on main, then a report-only PR preserves diagnostics
-    and an embedded draft without adding publishable content."""
-
     def __init__(self, loop: Loop):
         self.loop = loop
         self.repo = loop.repo_root
@@ -1037,14 +1024,14 @@ class Publisher:
 
     def resume_pr(self, branch: str) -> str | None:
         self.git("fetch", "origin", branch)
-        report = self.git("show", f"FETCH_HEAD:data/loop-reviews/day-{self.loop.day:03d}.md",
-                          check=False)
-        if report.returncode == 0:
-            return self.gh_pr(branch, f"loop: day {self.loop.day:03d} FAIL", report.stdout)
         paths = self.git("ls-tree", "-r", "--name-only", "FETCH_HEAD", "--", "source/_posts")
         post_rel = next((path for path in paths.stdout.splitlines()
                          if Path(path).name.startswith(f"day-{self.loop.day:03d}-")), None)
         if post_rel is None:
+            report = self.git("show", f"FETCH_HEAD:data/loop-reviews/day-{self.loop.day:03d}.md",
+                              check=False)
+            if report.returncode == 0:
+                return self.gh_pr(branch, f"loop: day {self.loop.day:03d} FAIL", report.stdout)
             raise FailRun("progress_check_failed")
         post = self.git("show", f"FETCH_HEAD:{post_rel}").stdout
         status = re.search(r"^status: (pass|flag)\s*$", post, re.M)
