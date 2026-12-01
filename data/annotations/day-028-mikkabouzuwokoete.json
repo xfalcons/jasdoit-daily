@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-028-mikkabouzuwokoete",
+  "day": 28,
+  "post_sha256": "a30dadb74bb9a4e9f71a7388ff5fe5f50a73a940ed4f7ad18008f1f301c413b0",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 74,
+    "regions": 74,
+    "ok": 74,
+    "ok_contextual": 72,
+    "ok_attested": 2,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
