@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-029-hitoridemanabu-minnatomanabu",
+  "day": 29,
+  "post_sha256": "6fc3762c8c74d6cf9291295cdbb2bd8d63e7798c8679ac7605b0743c142b5ba1",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 101,
+    "regions": 95,
+    "ok": 95,
+    "ok_contextual": 91,
+    "ok_attested": 4,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
