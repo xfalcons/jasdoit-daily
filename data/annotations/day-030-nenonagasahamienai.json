@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-030-nenonagasahamienai",
+  "day": 30,
+  "post_sha256": "8fba18fddc89657ae033fed1b12471b4462d002b307d7232db88f17c7b22f6b5",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 93,
+    "regions": 91,
+    "ok": 91,
+    "ok_contextual": 84,
+    "ok_attested": 7,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
