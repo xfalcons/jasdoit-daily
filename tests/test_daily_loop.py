@@ -1459,6 +1459,15 @@ class LivePublishTest(unittest.TestCase):
             self.assertNotIn("## 未發布草稿", report)
             self.assertEqual(self.repo.origin_subjects()[0], "loop: day 019 fail ledger")
 
+    def test_live_run_refuses_local_model_url(self):
+        runners = FakeRunners()
+        with gh_on_path(GhStub(Path(self.tmp.name))):
+            code, loop, transcript = run_live(
+                self.repo, runners, env={"LLM_API_URL": "http://127.0.0.1:11434/v1/chat/completions"})
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.reasons, ["local_model_in_live"])
+            self.assertEqual(runners.calls, [])
+
     def test_live_run_refuses_fake_stage_metadata(self):
         runners = FakeRunners()
         original_generate = runners.generate

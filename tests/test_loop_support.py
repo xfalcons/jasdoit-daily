@@ -76,6 +76,18 @@ class CompletionContentTest(unittest.TestCase):
         payload = {"choices": [{"message": {"content": "hello"}}], "usage": {"cost": 1}}
         self.assertEqual(loop_support.completion_content(payload), "hello")
 
+    def test_leading_think_block_is_dropped(self):
+        payload = {"choices": [{"message": {"content": "<think>\nplan\n</think>\n\n---\nbody"}}]}
+        self.assertEqual(loop_support.completion_content(payload), "---\nbody")
+        only_think = {"choices": [{"message": {"content": "<think>plan</think>  "}}]}
+        with self.assertRaises(ValueError):
+            loop_support.completion_content(only_think)
+
+    def test_chat_endpoint_defaults_to_openrouter_and_honors_local_url(self):
+        self.assertEqual(loop_support.chat_endpoint({}), (loop_support.OPENROUTER_URL, 240))
+        local = "http://127.0.0.1:11434/v1/chat/completions"
+        self.assertEqual(loop_support.chat_endpoint({"LLM_API_URL": local}), (local, 1100))
+
     def test_shape_violations_raise_value_error(self):
         for bad in (
             [],

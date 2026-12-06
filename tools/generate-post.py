@@ -36,7 +36,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loop_support
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "z-ai/glm-5.3"
 TRANSPORT = 4
 
@@ -77,7 +76,8 @@ def build_prompt(persona: str, row: loop_support.ThemeRow, day: int, is_sunday: 
   - 「自然例句」寫日文句子後緊跟 `<span lang="zh-Hant" data-translation>中譯</span>`；「回想題」用 `＿＿` 挖空。不要寫重音。
 - `## 重點文法`：從正文挑 2 個文法，各一個 `### 〜文法（JLPT 級別）` 段落，段落內依序是頂層粗體標籤列表，標籤下用縮排子項：
   - **接續形式**、**元素分解**、**用法說明**（說明本文原句怎麼用）、**母語者語感**、**例句**、**相似／易混淆文法**
-  - 「例句」恰好 3 個子項，依序標（カジュアル）（丁寧）（ビジネス），每句日文後緊跟中譯 span。
+  - 「母語者語感」只寫常見用法與語感，不要寫「只能」「不能」「一定」「不是〜而是〜」這類絕對限制，除非辭典明確記載。
+  - 「例句」恰好 3 個子項，依序標（カジュアル）（丁寧）（ビジネス），每句日文後緊跟中譯 span；（ビジネス）用 JLPT {level} 程度的職場說法，不用超出 {level} 的敬語或詞彙。
   - 「相似／易混淆文法」選一個近似或易混淆的文法，說明差異，並附一句對比例句（日文＋中譯 span）。
 - 單字卡與文法段落的格式骨架（ruby 照正文規則標，以下省略部分欄位）：
 
@@ -127,20 +127,21 @@ def strip_outer_fence(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def call_openrouter(model: str, prompt: str, api_key: str) -> tuple[str, dict | None]:
+def call_model(model: str, prompt: str, api_key: str) -> tuple[str, dict | None]:
+    url, timeout = loop_support.chat_endpoint(os.environ)
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
     }).encode("utf-8")
     request = urllib.request.Request(
-        OPENROUTER_URL,
+        url,
         data=body,
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request, timeout=240) as resp:
+    with urllib.request.urlopen(request, timeout=timeout) as resp:
         payload = json.load(resp)
     return loop_support.completion_content(payload), payload.get("usage")
 
@@ -248,7 +249,7 @@ def complete(fake_key: str, prompt: str | None, out: Path, meta: dict,
             print("generate-post: OPENROUTER_API_KEY not set", file=sys.stderr)
             return TRANSPORT
         try:
-            content, usage = call_openrouter(model, prompt, api_key)
+            content, usage = call_model(model, prompt, api_key)
         except (urllib.error.URLError, ValueError, KeyError, json.JSONDecodeError, OSError) as exc:
             print(f"generate-post: model/transport error: {exc}", file=sys.stderr)
             return TRANSPORT

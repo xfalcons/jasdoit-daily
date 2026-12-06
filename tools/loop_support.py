@@ -60,6 +60,18 @@ def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+THINK_BLOCK_RE = re.compile(r"^\s*<think>.*?</think>\s*", re.S)
+
+
+def chat_endpoint(env) -> tuple[str, int]:
+    """(url, timeout seconds) for stage model calls. LLM_API_URL points them at
+    any OpenAI-compatible server, such as a local Ollama for offline runs; a
+    local model generates far slower, so it gets most of the 1200 s stage budget."""
+    url = (env.get("LLM_API_URL") or "").strip()
+    return (url, 1100) if url else (OPENROUTER_URL, 240)
+
+
 def completion_content(payload: object) -> str:
     """Validate an OpenRouter completion payload's shape and return its text.
     Every malformation (no choices, wrong types, empty content) raises
@@ -71,6 +83,9 @@ def completion_content(payload: object) -> str:
         raise ValueError("completion response has no choices")
     message = choices[0].get("message") if isinstance(choices[0], dict) else None
     content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, str):
+        # Local reasoning models can inline their reasoning ahead of the answer.
+        content = THINK_BLOCK_RE.sub("", content)
     if not isinstance(content, str) or not content.strip():
         raise ValueError("empty completion content")
     return content

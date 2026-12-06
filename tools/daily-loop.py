@@ -720,6 +720,8 @@ class Loop:
         self.stage("select")
         if self.live and any(self.env.get(key) for key in FAKE_PATH_KEYS):
             raise FailRun("fake_mode_in_live")
+        if self.live and (self.env.get("LLM_API_URL") or "").strip():
+            raise FailRun("local_model_in_live")
         row = loop_support.parse_theme_row(theme_text, self.day)
         if row is None:
             raise FailRun("theme_row_missing")

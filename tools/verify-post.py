@@ -35,7 +35,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loop_support
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "openai/gpt-6.1-sol"
 TRANSPORT = 4
 VERDICT_LINE_RE = re.compile(r"VERDICT:\s*(PASS|FLAG|FAIL)\s*")
@@ -82,20 +81,21 @@ verdict 判準（照此分級，不要自行加嚴）：
 POST>>>"""
 
 
-def call_openrouter(model: str, prompt: str, api_key: str) -> tuple[str, dict | None]:
+def call_model(model: str, prompt: str, api_key: str) -> tuple[str, dict | None]:
+    url, timeout = loop_support.chat_endpoint(os.environ)
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
     }).encode("utf-8")
     request = urllib.request.Request(
-        OPENROUTER_URL,
+        url,
         data=body,
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request, timeout=240) as resp:
+    with urllib.request.urlopen(request, timeout=timeout) as resp:
         payload = json.load(resp)
     return loop_support.completion_content(payload), payload.get("usage")
 
@@ -146,7 +146,7 @@ def main(argv=None) -> int:
             print("verify-post: OPENROUTER_API_KEY not set", file=sys.stderr)
             return TRANSPORT
         try:
-            response, usage = call_openrouter(model, build_prompt(post_text, digest_lines, level), api_key)
+            response, usage = call_model(model, build_prompt(post_text, digest_lines, level), api_key)
         except (urllib.error.URLError, ValueError, KeyError, json.JSONDecodeError, OSError) as exc:
             print(f"verify-post: model/transport error: {exc}", file=sys.stderr)
             return TRANSPORT

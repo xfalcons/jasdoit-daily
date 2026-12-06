@@ -66,6 +66,8 @@ class BuildPromptTest(unittest.TestCase):
         self.assertNotIn("週日寫作提示", weekday)
         self.assertIn("250–300 字", sunday)
         self.assertIn("難度 N3", sunday)
+        self.assertIn("不要寫「只能」「不能」", sunday)
+        self.assertIn("（ビジネス）用 JLPT N3 程度", sunday)
         self.assertIn("## 背誦段", sunday)
         late = generate_post.build_prompt("PERSONA", row, 71, False, "GOLD", [])
         self.assertIn("難度 N2", late)
@@ -239,7 +241,7 @@ class RevisionModeTest(unittest.TestCase):
         with unittest.mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key",
                                                     "GEN_MODEL": "vendor/revise-model"}):
             os.environ.pop("REVISE_FAKE_PATH", None)
-            with unittest.mock.patch.object(generate_post, "call_openrouter", model_reply), \
+            with unittest.mock.patch.object(generate_post, "call_model", model_reply), \
                     contextlib.redirect_stdout(io.StringIO()) as stdout:
                 rc = generate_post.main([
                     "--revise", str(self.draft), "--findings", str(self.report),
