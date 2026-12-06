@@ -80,6 +80,34 @@ fake path 用絕對路徑：stage tools 的 cwd 是 temp sandbox，相對路徑�
 
 檢查：transcript 依序出現 select→generate→annotate→gate→verify→tts→finalize；TTS 印出 `key audio/day-0NN.mp3` 與 public URL 但 `upload skipped (dry-run)`；結尾 `DISARMED` banner；`git status` 乾淨；exit 0。真模型 dry-run（不設 fake env、`.env` 有 key）同理，只差在會打 OpenRouter。
 
+### 5.1 本地 loop（本地模型，不花 OpenRouter 費用）
+
+整條 loop（select→generate→annotate→revise→gate→verify→tts→finalize）改打本機的 OpenAI-compatible server。只做 dry-run，不 commit、不 push、不上傳。TTS 仍走 edge-tts，需要網路。
+
+一次性準備（模型名稱要帶 vendor 前綴，否則 verifier 會因 `verifier_vendor` 被跳過）：
+
+```
+ollama cp qwen3:30b-a3b qwen/qwen3:30b-a3b
+ollama cp gpt-oss:20b openai/gpt-oss:20b
+```
+
+執行（日期省略＝台北今天；跑完印出 sandbox 路徑，裡面有 post、annotation、`tts-out/day-NNN.mp3`）：
+
+```
+tools/local-loop.sh 2026-12-07
+```
+
+- 換模型：`LOCAL_GEN_MODEL`、`LOCAL_VERIFY_MODEL`；換 server：`LLM_API_URL`（例如 LM Studio 的 `http://127.0.0.1:1234/v1/chat/completions`）。
+- 本地模型的輸出品質低於線上模型，判 FLAG／FAIL 很正常。這條路用來驗管線與格式，不用來評估內容品質。2026-12-06 實測：qwen3 30B 生成整篇只標 12 個 ruby、讀音修訂改到正文而 `revision_violation`；gpt-oss 20B 審校把正確的「豊(ゆた)かさ」誤判為 FAIL。
+- 要零成本跑到 finalize（含 TTS），用重播模式：拿一份付費生成過的草稿（`--keep-sandbox` 留下的 `draft-raw.md`）當生成結果，審校用 fixture：
+
+```
+GEN_FAKE_PATH=/abs/path/draft-raw.md \
+VERIFY_FAKE_PATH=$PWD/tests/fixtures/verify-pass.txt \
+tools/local-loop.sh 2026-12-07
+```
+- live run 只要設了 `LLM_API_URL`，就會在 select 以 `local_model_in_live` FAIL。
+
 ## 6. Arming（`ENGINE_LIVE`）與第一天 live
 
 ```
