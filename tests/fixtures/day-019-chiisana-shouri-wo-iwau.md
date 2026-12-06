@@ -45,60 +45,83 @@ description: "Day 19：慶祝小勝利。以約 280 字的 N3 短文、漢字標
 
 > <span lang="zh-Hant" data-translation>即使不在身邊，願意讀我文章的人，也是我的夥伴。雖然是一個人學習，但有大家支持，我才能持續下去。</span>
 
-## 3 個重點單字
+## 重點單字
 
-### 1. <ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>
+### <ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>
 
-**詞性：名詞｜意思：夥伴、同伴（做同一件事的人）**
+- 讀音：なかま
+- 解釋：夥伴、同伴
+- 原句中的意思：指一起學日文、願意讀我文章的人。
+- 核心意思：為了同一件事站在一起的人。
+- 常見搭配／句型框架：<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>に<ruby>入<rp>（</rp><rt>はい</rt><rp>）</rp></ruby>る；<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>と<ruby>一緒<rp>（</rp><rt>いっしょ</rt><rp>）</rp></ruby>に〜。
+- 語感／語域：日常口語與書面都常用，帶有一起努力的溫度。
+- 自然例句：<ruby>旅行<rp>（</rp><rt>りょこう</rt><rp>）</rp></ruby>は<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>と<ruby>行<rp>（</rp><rt>い</rt><rp>）</rp></ruby>きたいです。<span lang="zh-Hant" data-translation>旅行我想跟夥伴一起去。</span>
+- 造句模板：A は<ruby>私<rp>（</rp><rt>わたし</rt><rp>）</rp></ruby>の<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>です。
+- 回想題：「他們是我的夥伴」可說成「<ruby>彼<rp>（</rp><rt>かれ</rt><rp>）</rp></ruby>らは<ruby>私<rp>（</rp><rt>わたし</rt><rp>）</rp></ruby>の＿＿です」。
+- 易混淆比較：「<ruby>友達<rp>（</rp><rt>ともだち</rt><rp>）</rp></ruby>」是感情關係；「<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>」是一起做某件事的關係。
 
-本文「そばにいなくても、読んでくれる人たちは、私の仲間です」的名詞。與「友達」的差別是目的性，友達是感情關係，仲間是「一起做某件事」的關係，同事、球隊隊友、學語言的同好都是仲間。
+### <ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>
 
-- **常見搭配：**<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>に<ruby>入<rp>（</rp><rt>はい</rt><rp>）</rp></ruby>る〔加入大家的行列〕、<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>が<ruby>増<rp>（</rp><rt>ふ</rt><rp>）</rp></ruby>える〔夥伴變多〕、<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>と<ruby>一緒<rp>（</rp><rt>いっしょ</rt><rp>）</rp></ruby>に〔和夥伴一起〕
-- **例句：**<ruby>旅行<rp>（</rp><rt>りょこう</rt><rp>）</rp></ruby>は<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>と<ruby>行<rp>（</rp><rt>い</rt><rp>）</rp></ruby>きたいです。
+- 讀音：そんざい
+- 解釋：存在、某人或某物在那裡
+- 原句中的意思：指讀者「在那裡」這件事本身給我的力量。
+- 核心意思：某人某物確實在那裡。
+- 常見搭配／句型框架：<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>が<ruby>大<rp>（</rp><rt>おお</rt><rp>）</rp></ruby>きい；ありがたい<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>。
+- 語感／語域：偏書面，抽象用法常見於感謝或評價某人。
+- 自然例句：<ruby>彼<rp>（</rp><rt>かれ</rt><rp>）</rp></ruby>の<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>に<ruby>助<rp>（</rp><rt>たす</rt><rp>）</rp></ruby>けられています。<span lang="zh-Hant" data-translation>他的存在給了我很大的幫助。</span>
+- 造句模板：A の<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>のおかげで、B。
+- 回想題：「多虧有你在」可說成「あなたの＿＿のおかげです」。
 
-  <span lang="zh-Hant" data-translation>旅行我想跟夥伴一起去。</span>
+### <ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>える
 
-### 2. <ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>
+- 讀音：ささえる
+- 動詞分類：一段動詞
+- 辭書形：<ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>える
+- 解釋：支撐、支持
+- 原句中的意思：「みんなに支えられて」表示被大家支持著。
+- 核心意思：從下面或旁邊撐住，讓對方不倒。
+- 常見搭配／句型框架：<ruby>家族<rp>（</rp><rt>かぞく</rt><rp>）</rp></ruby>を<ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>える；〜に<ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>えられる。
+- 語感／語域：日常與正式場合都通用。
+- 自然例句：<ruby>友達<rp>（</rp><rt>ともだち</rt><rp>）</rp></ruby>に<ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>えられて、<ruby>頑張<rp>（</rp><rt>がんば</rt><rp>）</rp></ruby>れました。<span lang="zh-Hant" data-translation>有朋友支持，我才撐了過來。</span>
+- 造句模板：A に<ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>えられて、B。
+- 回想題：「被家人支持著」可說成「<ruby>家族<rp>（</rp><rt>かぞく</rt><rp>）</rp></ruby>に＿＿られて」。
 
-**詞性：名詞（する動詞）｜意思：存在**
+## 重點文法
 
-本文「この存在のおかげです」的名詞。指某人某物「在那裡」這件事本身。抽象用法常指「那個人就夠了」的力量，本文正是這個用法。
+### 〜てくれる（N4）
 
-- **常見搭配：**<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>する〔存在〕、<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>が<ruby>大<rp>（</rp><rt>おお</rt><rp>）</rp></ruby>きい〔對某人很重要〕、ありがたい<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>〔令人感激的存在〕
-- **例句：**<ruby>彼<rp>（</rp><rt>かれ</rt><rp>）</rp></ruby>の<ruby>存在<rp>（</rp><rt>そんざい</rt><rp>）</rp></ruby>に<ruby>助<rp>（</rp><rt>たす</rt><rp>）</rp></ruby>けられています。
+- **接續形式**
+  - 動詞て形＋くれる
+- **元素分解**
+  - て（接續助詞）＋くれる（授受動詞「給我」）
+- **用法說明**
+  - 本文「<ruby>読<rp>（</rp><rt>よ</rt><rp>）</rp></ruby>んでくれている」表示別人為我讀文章，我是受益的一方。
+- **母語者語感**
+  - 帶有感謝的語氣，主詞是做動作的別人。
+- **例句**
+  - （カジュアル）<ruby>友達<rp>（</rp><rt>ともだち</rt><rp>）</rp></ruby>が<ruby>手伝<rp>（</rp><rt>てつだ</rt><rp>）</rp></ruby>ってくれた。<span lang="zh-Hant" data-translation>朋友幫了我。</span>
+  - （丁寧）<ruby>先生<rp>（</rp><rt>せんせい</rt><rp>）</rp></ruby>が<ruby>教<rp>（</rp><rt>おし</rt><rp>）</rp></ruby>えてくれました。<span lang="zh-Hant" data-translation>老師教了我。</span>
+  - （ビジネス）<ruby>部長<rp>（</rp><rt>ぶちょう</rt><rp>）</rp></ruby>が<ruby>資料<rp>（</rp><rt>しりょう</rt><rp>）</rp></ruby>を<ruby>送<rp>（</rp><rt>おく</rt><rp>）</rp></ruby>ってくれました。<span lang="zh-Hant" data-translation>部長把資料寄給了我。</span>
+- **相似／易混淆文法**
+  - 與「〜てもらう」相比：「〜てくれる」以做動作的人為主詞；「〜てもらう」以受益的我為主詞。對比例句：<ruby>友達<rp>（</rp><rt>ともだち</rt><rp>）</rp></ruby>に<ruby>手伝<rp>（</rp><rt>てつだ</rt><rp>）</rp></ruby>ってもらった。<span lang="zh-Hant" data-translation>我請朋友幫了忙。</span>
 
-  <span lang="zh-Hant" data-translation>他的存在給了我很大的幫助。</span>
+### 〜かもしれない（N4）
 
-### 3. <ruby>続<rp>（</rp><rt>つづ</rt><rp>）</rp></ruby>ける
-
-**詞性：動詞（一段）｜意思：持續、繼續**
-
-本文「みんなに支えられて続けています」的動詞，也是核心句的最後一個字。Day 5 的標題「完璧より、続ける」出現過，今天它從「選擇」變成「一起的事」。
-
-- **常見搭配：**<ruby>勉強<rp>（</rp><rt>べんきょう</rt><rp>）</rp></ruby>を<ruby>続<rp>（</rp><rt>つづ</rt><rp>）</rp></ruby>ける〔持續學習〕、<ruby>日記<rp>（</rp><rt>にっき</rt><rp>）</rp></ruby>を<ruby>続<rp>（</rp><rt>つづ</rt><rp>）</rp></ruby>ける〔持續寫日記〕、<ruby>続<rp>（</rp><rt>つづ</rt><rp>）</rp></ruby>けて<ruby>来<rp>（</rp><rt>き</rt><rp>）</rp></ruby>た〔一路持續到現在〕
-- **例句：**<ruby>毎日<rp>（</rp><rt>まいにち</rt><rp>）</rp></ruby><ruby>練習<rp>（</rp><rt>れんしゅう</rt><rp>）</rp></ruby>を<ruby>続<rp>（</rp><rt>つづ</rt><rp>）</rp></ruby>けています。
-
-  <span lang="zh-Hant" data-translation>我每天持續練習。</span>
-
-## 1 個重點文法
-
-### ～てくれる【約 N4–N3】
-
-**核心語意：別人為我做～。動作主詞是別人，受到好處的是我（或我這一方）。本文「読んでくれている」「見てくれる人がいる」正是這個骨架。**
-
-**接續：**
-
-- 動詞て形＋くれる
-
-**例句：**
-
-> <ruby>友達<rp>（</rp><rt>ともだち</rt><rp>）</rp></ruby>が<ruby>単語<rp>（</rp><rt>たんご</rt><rp>）</rp></ruby>を<ruby>教<rp>（</rp><rt>おし</rt><rp>）</rp></ruby>えてくれました。  
-> <span lang="zh-Hant" data-translation>朋友教了我單字。</span>
-
-> <ruby>家族<rp>（</rp><rt>かぞく</rt><rp>）</rp></ruby>が<ruby>応援<rp>（</rp><rt>おうえん</rt><rp>）</rp></ruby>してくれます。  
-> <span lang="zh-Hant" data-translation>家人為我加油。</span>
-
-**比較與注意：**授受動詞三兄弟看「誰是主詞（做動作的人）、誰受益」。〜てあげる以給予方為主詞，為對方做事；〜てくれる以對方為主詞，為我這一方做事；〜てもらう以受益方為主詞，通常是我請對方做、帶感謝語氣，但不一定要先提出請求。三個視點也都能換成第三人稱，例如「<ruby>彼<rp>（</rp><rt>かれ</rt><rp>）</rp></ruby>は<ruby>彼女<rp>（</rp><rt>かのじょ</rt><rp>）</rp></ruby>に<ruby>傘<rp>（</rp><rt>かさ</rt><rp>）</rp></ruby>を<ruby>貸<rp>（</rp><rt>か</rt><rp>）</rp></ruby>してあげた」。小勝利也要有人分享，說出口的「謝謝」正是くれる的形狀。
+- **接續形式**
+  - 動詞・い形容詞普通形＋かもしれない
+  - 名詞・な形容詞語幹＋かもしれない
+- **元素分解**
+  - か（疑問）＋も（也）＋しれない（無法知道）
+- **用法說明**
+  - 本文「<ruby>誰<rp>（</rp><rt>だれ</rt><rp>）</rp></ruby>かが<ruby>読<rp>（</rp><rt>よ</rt><rp>）</rp></ruby>んでくれているかもしれません」表示說不定有人在讀。
+- **母語者語感**
+  - 把握度大約一半，語氣保留、不武斷。
+- **例句**
+  - （カジュアル）<ruby>明日<rp>（</rp><rt>あした</rt><rp>）</rp></ruby>は<ruby>雨<rp>（</rp><rt>あめ</rt><rp>）</rp></ruby>かもしれない。<span lang="zh-Hant" data-translation>明天可能會下雨。</span>
+  - （丁寧）<ruby>少<rp>（</rp><rt>すこ</rt><rp>）</rp></ruby>し<ruby>遅<rp>（</rp><rt>おく</rt><rp>）</rp></ruby>れるかもしれません。<span lang="zh-Hant" data-translation>我可能會晚一點到。</span>
+  - （ビジネス）<ruby>納期<rp>（</rp><rt>のうき</rt><rp>）</rp></ruby>が<ruby>変<rp>（</rp><rt>か</rt><rp>）</rp></ruby>わるかもしれません。<span lang="zh-Hant" data-translation>交期可能會變動。</span>
+- **相似／易混淆文法**
+  - 與「〜だろう」相比：「〜だろう」把握度較高；「〜かもしれない」只表示有可能。對比例句：<ruby>明日<rp>（</rp><rt>あした</rt><rp>）</rp></ruby>は<ruby>晴<rp>（</rp><rt>は</rt><rp>）</rp></ruby>れるだろう。<span lang="zh-Hant" data-translation>明天應該會放晴吧。</span>
 
 ## 週日寫作提示：寫下你的「小勝利」
 

@@ -423,9 +423,9 @@ def classify_heading(label: str):
         return "japanese"
     if label == "背誦段":
         return "recitation"
-    if label == "3 個重點單字":
+    if label == "重點單字":
         return "vocabulary"
-    if label == "1 個重點文法":
+    if label == "重點文法":
         return "grammar"
     if re.fullmatch(r"(週日寫作提示|寫作提示)([:：].*)?", label):
         return "writing"
@@ -640,6 +640,67 @@ def vocabulary_cards(section_lines: Sequence):
         elif cur is not None:
             cur[2].append(sl)
     return cards
+
+
+VOCAB_FIELDS = ("讀音", "解釋", "原句中的意思", "核心意思", "常見搭配／句型框架",
+                "語感／語域", "自然例句", "造句模板", "回想題")
+VERB_FIELDS = ("動詞分類", "辭書形")  # verbs carry both; other words neither
+VOCAB_CARD_RANGE = (3, 5)
+GRAMMAR_FIELDS = ("接續形式", "元素分解", "用法說明", "母語者語感", "例句", "相似／易混淆文法")
+GRAMMAR_POINTS = 2
+GRAMMAR_EXAMPLES = 3
+FIELD_ITEM_RE = re.compile(r"^[-*+]\s+(.*)$")
+
+
+def list_fields(lines: Sequence) -> dict:
+    """label -> (line_no, [SourceLine...]) for each top-level list item of a
+    card: `- 讀音：…` or `- **接續形式**` followed by nested lines. The label is
+    the text before the first colon with bold markers dropped; the item's
+    inline remainder and its nested lines are the field content."""
+    fields: dict = {}
+    current = None
+    for sl in lines:
+        if sl.hidden:
+            continue
+        m = FIELD_ITEM_RE.match(sl.text)
+        if m:
+            text = m.group(1).replace("**", "")
+            parts = re.split(r"[：:]", text, maxsplit=1)
+            label = parts[0].strip().replace("/", "／")
+            rest = parts[1] if len(parts) > 1 else ""
+            current = [sl.no, [SourceLine(sl.no, rest, sl.hidden, sl.quoted)]]
+            fields.setdefault(label, current)
+        elif HEADING_LINE_RE.match(sl.text):
+            current = None
+        elif current is not None and sl.text.strip():
+            current[1].append(sl)
+    return {label: (no, content) for label, (no, content) in fields.items()}
+
+
+def example_has_pair(lines: Sequence) -> bool:
+    """A Japanese sentence plus a nonempty zh-Hant translation span."""
+    spans = translation_spans(lines)
+    japanese = re.sub(r"<span[^>]*data-translation[^>]*>.*?</span>", "",
+                      " ".join(sl.text for sl in lines))
+    return any(has_content(s) for s in spans) and bool(re.search(r"[ぁ-ゖァ-ヶ一-鿿]", ruby_to_reading(japanese)))
+
+
+def field_issues(no: int, what: str, fields: dict, required: Sequence[str],
+                 example_fields: Sequence[str] = ()) -> list:
+    issues = []
+    for label in required:
+        if label not in fields:
+            issues.append(ev("observation", f"L{no}: {what} missing {label}", line=no, label=label))
+            continue
+        field_no, content = fields[label]
+        if not has_content(ruby_to_reading(" ".join(sl.text for sl in content))):
+            issues.append(ev("observation", f"L{field_no}: {what} {label} has no content",
+                             line=field_no, label=label))
+        elif label in example_fields and not example_has_pair(content):
+            issues.append(ev("observation",
+                             f"L{field_no}: {what} {label} needs a Japanese example and a translation span",
+                             line=field_no, label=label))
+    return issues
 
 
 # --- annotation contract -----------------------------------------------------
@@ -889,7 +950,7 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
     order = ["japanese", "recitation", "vocabulary", "grammar"]
     section_evidence = []
     for kind, label in (("japanese", "日文文章"), ("recitation", "背誦段"),
-                        ("vocabulary", "3 個重點單字"), ("grammar", "1 個重點文法")):
+                        ("vocabulary", "重點單字"), ("grammar", "重點文法")):
         found = by_kind.get(kind, [])
         if not found:
             section_evidence.append(ev("observation", f"missing ## {label} section"))
@@ -1008,36 +1069,20 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
     else:
         vocab_evidence = []
         cards = vocabulary_cards(vocab.lines)
-        numbers = []
         for no, title, card_lines in cards:
-            m = re.match(r"^(\d+)\.\s*\S", title)
-            if m:
-                numbers.append(int(m.group(1)))
-            else:
-                vocab_evidence.append(ev("observation", f'L{no}: card heading not numbered: "### {title}"', line=no))
-            rendered = [sl for sl in card_lines if not sl.hidden]
-            for label in ("詞性", "意思", "常見搭配", "例句"):
-                hits = [sl for sl in rendered if label in sl.text]
-                if not hits:
-                    vocab_evidence.append(ev("observation", f"L{no}: card missing {label}", line=no))
-                    continue
-                after = hits[0].text.split(label, 1)[1]
-                if not has_content(ruby_to_reading(after)):
-                    vocab_evidence.append(ev("observation", f"L{no}: card {label} has no content",
-                                             line=no, label=label))
-                if label == "常見搭配":
-                    for item in re.split(r"[、,]", after):
-                        if item.strip() and not has_content(ruby_to_reading(item)):
-                            vocab_evidence.append(ev("observation",
-                                                     f"L{no}: empty 常見搭配 item", line=no))
-            spans = translation_spans(card_lines)
-            if not spans:
-                vocab_evidence.append(ev("observation", f"L{no}: card missing translation span", line=no))
-            elif not any(has_content(s) for s in spans):
-                vocab_evidence.append(ev("observation", f"L{no}: card translation span has no content", line=no))
-        if numbers != [1, 2, 3] or len(cards) != 3:
-            vocab_evidence.append(ev("observation",
-                                     f"expected 3 cards numbered 1..3, observed {len(cards)} cards {numbers}",
+            if not has_content(ruby_to_reading(title)):
+                vocab_evidence.append(ev("observation", f"L{no}: card heading has no word", line=no))
+            vocab_evidence.extend(field_issues(no, "card", list_fields(card_lines), VOCAB_FIELDS,
+                                               example_fields=("自然例句",)))
+            fields = list_fields(card_lines)
+            verb = [label for label in VERB_FIELDS if label in fields]
+            if verb and len(verb) != len(VERB_FIELDS):
+                missing = [label for label in VERB_FIELDS if label not in fields]
+                vocab_evidence.append(ev("observation", f"L{no}: verb card missing {', '.join(missing)}",
+                                         line=no))
+        low, high = VOCAB_CARD_RANGE
+        if not low <= len(cards) <= high:
+            vocab_evidence.append(ev("observation", f"expected {low}-{high} word cards, observed {len(cards)}",
                                      observed=len(cards)))
         results["vocabulary.cards"] = (
             issue("vocabulary.cards", *vocab_evidence) if vocab_evidence else satisfied("vocabulary.cards")
@@ -1048,53 +1093,27 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
         results["grammar.point"] = blocked("grammar.point", "sections.required")
     else:
         grammar_evidence = []
-        rendered = [sl for sl in grammar.lines if not sl.hidden]
-        points = [sl for sl in rendered if sl.text.startswith("### ")]
-        if len(points) != 1:
+        points = vocabulary_cards(grammar.lines)
+        if len(points) != GRAMMAR_POINTS:
             grammar_evidence.append(ev("observation",
-                                       f"expected 1 grammar H3 point, observed {len(points)}",
+                                       f"expected {GRAMMAR_POINTS} grammar H3 points, observed {len(points)}",
                                        observed=len(points)))
-        body = "\n".join(sl.text for sl in rendered)
-        for label in ("接續", "核心語意", "例句"):
-            if label not in body:
-                grammar_evidence.append(ev("observation", f"grammar section missing {label}"))
-        if "比較與注意" not in body and "相似比較" not in body:
-            grammar_evidence.append(ev("observation", "grammar section missing comparison material"))
-        conn_items = []
-        in_conn = False
-        conn_label = None
-        for sl in rendered:
-            if "接續" in sl.text:
-                conn_label = sl
-                in_conn = True
-                continue
-            if not in_conn:
-                continue
-            if LIST_LINE_RE.match(sl.text):
-                conn_items.append(sl)
-            elif sl.text.strip():
-                in_conn = False
-        if conn_label is not None:
-            inline = conn_label.text.split("接續", 1)[1]
-            if not has_content(ruby_to_reading(inline)) and not conn_items:
-                grammar_evidence.append(ev("observation", "grammar section has no 接續 items"))
-        for sl in conn_items:
-            if not has_content(ruby_to_reading(sl.text)):
-                grammar_evidence.append(ev("observation", f"L{sl.no}: empty 接續 item", line=sl.no))
-        for kind, no, block_lines in split_blocks(rendered):
-            if kind != "quote":
-                continue
-            spans = translation_spans(block_lines)
-            if not spans:
-                continue
-            if not any(has_content(s) for s in spans):
-                grammar_evidence.append(ev("observation",
-                                           f"L{no}: example translation span has no content", line=no))
-                continue
-            pair = [sl for sl in block_lines if "data-translation" not in sl.text]
-            if not any(has_content(ruby_to_reading(re.sub(r"^\s*>\s?", "", sl.text))) for sl in pair):
-                grammar_evidence.append(ev("observation",
-                                           f"L{no}: example translation has no Japanese sentence", line=no))
+        for no, title, point_lines in points:
+            fields = list_fields(point_lines)
+            grammar_evidence.extend(field_issues(no, "grammar point", fields, GRAMMAR_FIELDS,
+                                                 example_fields=("相似／易混淆文法",)))
+            examples = fields.get("例句")
+            if examples is not None:
+                items = [sl for sl in examples[1] if LIST_LINE_RE.match(sl.text)]
+                if len(items) < GRAMMAR_EXAMPLES:
+                    grammar_evidence.append(ev("observation",
+                                               f"L{examples[0]}: expected {GRAMMAR_EXAMPLES} example items, "
+                                               f"observed {len(items)}", line=examples[0]))
+                for sl in items:
+                    if not example_has_pair([sl]):
+                        grammar_evidence.append(ev("observation",
+                                                   f"L{sl.no}: example needs a Japanese sentence and a "
+                                                   "translation span", line=sl.no))
         results["grammar.point"] = (
             issue("grammar.point", *grammar_evidence) if grammar_evidence else satisfied("grammar.point")
         )

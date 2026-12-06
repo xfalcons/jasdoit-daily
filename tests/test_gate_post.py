@@ -87,7 +87,7 @@ class SectionDetectionTest(unittest.TestCase):
             "```",
             "## 日文文章：fenced",
             "```",
-            "## 3 個重點單字",
+            "## 重點單字",
         ]
         sections, _, _ = self.detect(lines)
         kinds = [s.kind for s in sections]
@@ -99,7 +99,7 @@ class SectionDetectionTest(unittest.TestCase):
             "```",
             "## 日文文章：still fenced",
             "````",
-            "## 3 個重點單字",
+            "## 重點單字",
         ]
         sections, _, _ = self.detect(lines)
         self.assertEqual([s.kind for s in sections], ["vocabulary"])
@@ -110,7 +110,7 @@ class SectionDetectionTest(unittest.TestCase):
             "## 日文文章：fenced",
             "```",
             "~~~",
-            "## 1 個重點文法",
+            "## 重點文法",
         ]
         sections, _, _ = self.detect(lines)
         self.assertEqual([s.kind for s in sections], ["grammar"])
@@ -120,7 +120,7 @@ class SectionDetectionTest(unittest.TestCase):
             "<!--",
             "## 日文文章：hidden",
             "-->",
-            "## 3 個重點單字",
+            "## 重點單字",
         ]
         sections, _, _ = self.detect(lines)
         self.assertEqual([s.kind for s in sections], ["vocabulary"])
@@ -128,7 +128,7 @@ class SectionDetectionTest(unittest.TestCase):
     def test_quoted_heading_is_not_a_section(self):
         lines = [
             "> ## 日文文章：quoted",
-            "## 1 個重點文法",
+            "## 重點文法",
         ]
         sections, _, _ = self.detect(lines)
         kinds = [s.kind for s in sections]
@@ -144,16 +144,16 @@ class SectionDetectionTest(unittest.TestCase):
         self.assertEqual(len(japanese), 2)
 
     def test_recognized_sections_keep_absolute_line_numbers(self):
-        lines = ["intro", "", "<!-- more -->", "", "## 日文文章：x", "body", "## 3 個重點單字"]
+        lines = ["intro", "", "<!-- more -->", "", "## 日文文章：x", "body", "## 重點單字"]
         sections, intro, more = self.detect(lines)
         self.assertEqual([s.kind for s in sections], ["japanese", "vocabulary"])
         self.assertEqual([s.heading_no for s in sections], [5, 7])
         self.assertEqual(more, [3])
 
     def test_fenced_h3_is_not_a_vocabulary_card(self):
-        lines = src(["### 1. 本物", "```", "### 9. fake", "```", "- **例句：**x"])
+        lines = src(["### 本物", "```", "### fake", "```", "- 自然例句：x"])
         cards = gate.vocabulary_cards(lines)
-        self.assertEqual([c[1] for c in cards], ["1. 本物"])
+        self.assertEqual([c[1] for c in cards], ["本物"])
 
     def test_more_marker_is_not_intro_prose(self):
         _, intro, more = self.detect(["<!-- more -->", "", "## 日文文章：x"])
@@ -329,10 +329,73 @@ class RecitationExcerptTest(unittest.TestCase):
     def test_missing_translation_fails(self):
         def mutate(text):
             head, tail = text.split("## 背誦段", 1)
-            body, rest = tail.split("## 3 個重點單字", 1)
+            body, rest = tail.split("## 重點單字", 1)
             body = "\n".join(l for l in body.split("\n") if not l.startswith(">"))
-            return head + "## 背誦段" + body + "## 3 個重點單字" + rest
+            return head + "## 背誦段" + body + "## 重點單字" + rest
         self.assertEqual(self.check(mutate)["state"], "issue")
+
+
+class VocabularyGrammarFormatTest(unittest.TestCase):
+    FIXTURE = ROOT / "tests" / "fixtures" / "day-019-chiisana-shouri-wo-iwau.md"
+
+    def report(self, mutate=lambda text: text):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / self.FIXTURE.name
+            raw = mutate(self.FIXTURE.read_text(encoding="utf-8")).encode("utf-8")
+            path.write_bytes(raw)
+            ann = Path(tmp) / f"{self.FIXTURE.stem}.json"
+            ann.write_text(json.dumps({
+                "tool": "annotate-post", "schema": 1, "post": self.FIXTURE.stem, "day": 19,
+                "post_sha256": hashlib.sha256(raw).hexdigest(),
+                "counts": {"ruby": 1, "regions": 1, "ok": 1, "ok_contextual": 1, "ok_attested": 0,
+                           "low_confidence": 0, "divergent": 0},
+                "findings": [],
+            }), encoding="utf-8")
+            report = gate.evaluate_post(gate.load_post(path), ann, gate.date(2026, 11, 4), [])
+        return {c["check"]: c for c in report["checks"]}
+
+    def details(self, check):
+        return " | ".join(e["detail"] for e in check["evidence"])
+
+    def test_fixture_format_passes(self):
+        checks = self.report()
+        self.assertEqual(checks["vocabulary.cards"]["state"], "satisfied")
+        self.assertEqual(checks["grammar.point"]["state"], "satisfied")
+
+    def test_missing_vocab_field_fails(self):
+        checks = self.report(lambda t: t.replace("- 回想題：「多虧有你在」", "- 備註：「多虧有你在」", 1))
+        self.assertEqual(checks["vocabulary.cards"]["state"], "issue")
+        self.assertIn("missing 回想題", self.details(checks["vocabulary.cards"]))
+
+    def test_verb_card_needs_both_verb_fields(self):
+        checks = self.report(lambda t: t.replace("- 辭書形：", "- 備註：", 1))
+        self.assertIn("verb card missing 辭書形", self.details(checks["vocabulary.cards"]))
+
+    def test_example_without_translation_fails(self):
+        checks = self.report(lambda t: t.replace(
+            '<span lang="zh-Hant" data-translation>旅行我想跟夥伴一起去。</span>', "", 1))
+        self.assertIn("自然例句 needs a Japanese example", self.details(checks["vocabulary.cards"]))
+
+    def test_too_few_cards_fails(self):
+        def drop_two(text):
+            head, rest = text.split("### <ruby>存在", 1)
+            return head + rest[rest.index("## 重點文法"):]
+        checks = self.report(drop_two)
+        self.assertIn("expected 3-5 word cards, observed 1", self.details(checks["vocabulary.cards"]))
+
+    def test_single_grammar_point_fails(self):
+        checks = self.report(lambda t: t[:t.index("### 〜かもしれない")] + t[t.index("## 週日寫作提示"):])
+        self.assertIn("expected 2 grammar H3 points, observed 1", self.details(checks["grammar.point"]))
+
+    def test_grammar_needs_three_examples(self):
+        checks = self.report(lambda t: t.replace(
+            "  - （ビジネス）<ruby>部長", "  （ビジネス）<ruby>部長", 1))
+        self.assertIn("expected 3 example items, observed 2", self.details(checks["grammar.point"]))
+
+    def test_confusable_grammar_needs_contrast_example(self):
+        checks = self.report(lambda t: t.replace(
+            '<span lang="zh-Hant" data-translation>我請朋友幫了忙。</span>', "", 1))
+        self.assertIn("相似／易混淆文法 needs a Japanese example", self.details(checks["grammar.point"]))
 
 
 class LengthMaximumToleranceTest(unittest.TestCase):
