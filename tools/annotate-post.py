@@ -339,6 +339,39 @@ def attested(keys: Iterable[str], surface: str, reading: str) -> list[str]:
     return list(dict.fromkeys(hits))
 
 
+def inflected_attested(region_surface: str, lemma: str | None, reading: str) -> list[str]:
+    """JMdict readings of an inflected verb or adjective's lemma that fit the
+    region: 空い (lemma 空く) read すい matches the lemma's kana form すく once
+    each side's trailing kana is set aside (い, く), so only the kanji-stem
+    readings are compared. Both kana tails must be pure kana and the lemma
+    must share the region's kanji stem."""
+    m = re.fullmatch(r"(.*" + KANJI_RE.pattern + r")(.*)", region_surface)
+    if not m or not lemma:
+        return []
+    stem, surface_tail = m.group(1), m.group(2)
+    lemma_tail = lemma[len(stem):]
+    if (not lemma.startswith(stem) or not lemma_tail or not KANA_SEQ.fullmatch(lemma_tail)
+            or (surface_tail and not KANA_SEQ.fullmatch(surface_tail))):
+        return []
+    if not normalize(reading).endswith(normalize(surface_tail)):
+        return []
+    reading_stem = normalize(reading)[: len(normalize(reading)) - len(normalize(surface_tail))]
+    if not reading_stem:
+        return []
+    hits = []
+    for entry in jamdict_lookup(lemma).entries:
+        if lemma not in {f.text for f in entry.kanji_forms}:
+            continue
+        for kform in entry.kana_forms:
+            if kform.restr and lemma not in kform.restr:
+                continue
+            form = normalize(kform.text)
+            tail = normalize(lemma_tail)
+            if form.endswith(tail) and form[: len(form) - len(tail)] == reading_stem:
+                hits.append(kform.text)
+    return list(dict.fromkeys(hits))
+
+
 _kakasi = None
 
 
@@ -388,7 +421,9 @@ def verdict(plain: str, region: Region) -> RegionVerdict:
         head_lemma[len(region.surface) :]
     ):
         keys.append(head_lemma)
-    hits = attested(dict.fromkeys(keys), region.surface, assembled)
+    hits = attested(dict.fromkeys(keys), region.surface, assembled) or inflected_attested(
+        region.surface, head_lemma, assembled
+    )
     if hits:
         return RegionVerdict("ok", "attested_variant", Evidence(assembled, unidic_reading, token_surfaces, tuple(hits), None))
     if not region.single_token:

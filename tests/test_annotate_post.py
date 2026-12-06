@@ -60,6 +60,29 @@ class ParseLineTest(unittest.TestCase):
         self.assertEqual(finding.reason, "malformed_ruby")
 
 
+class InflectedLemmaReadingTest(unittest.TestCase):
+    """UniDic tokenizes 空いて as 空い (lemma 空く, reading アイ); JMdict lists 空く
+    as both あく and すく. Day 1 (2026-12-06 dry run) failed on a correct すいて."""
+
+    def check(self, before, base, rt, after):
+        text = before + RUBY.format(base=base, rt=rt) + after
+        post = annotate_post.ParsedPost("inflected", 1, ((1, text),))
+        return annotate_post.verify_post(post)
+
+    def test_jmdict_lemma_reading_accepts_inflected_verb(self):
+        for rt in ("す", "あ"):
+            with self.subTest(rt=rt):
+                counts, findings = self.check("店が", "空", rt, "いていて、うれしかった。")
+                self.assertEqual(findings, [])
+                self.assertEqual(counts["ok"], counts["regions"])
+
+    def test_readings_jmdict_does_not_give_the_lemma_stay_divergent(self):
+        for base, rt in (("空", "そら"), ("空", "か"), ("開", "す")):
+            with self.subTest(base=base, rt=rt):
+                _, findings = self.check("店が" if base == "空" else "ドアが", base, rt, "いていて、うれしかった。")
+                self.assertEqual([f.reason for f in findings], ["unattested_reading"])
+
+
 class CounterReadingTest(unittest.TestCase):
     def check_reading(self, base, reading):
         post = annotate_post.ParsedPost("counter", 26, ((1, line(base, reading)),))
