@@ -62,7 +62,6 @@ def build_prompt(persona: str, row: loop_support.ThemeRow, day: int, is_sunday: 
 ## 主題表 row（不可換題）
 - Day {day}：{row.title_ja}
 - 內容重點：{row.focus}
-- 核心句：{row.core_sentence}
 
 ## 硬性要求
 - 輸出「一個完整 Markdown 檔案」，第一行是 `---` front-matter，其中只需正確填 `description:`（約 50 字繁體中文，說明本篇內容）；其他 front-matter 欄位引擎會重寫，內容可留最簡。
@@ -266,7 +265,7 @@ def main(argv=None) -> int:
     if args.digest and args.digest.is_file():
         for post in json.loads(args.digest.read_text(encoding="utf-8"))["posts"]:
             digest_lines.append(
-                f"- Day {post['day']}《{post['title']}》core：{post['core']}"
+                f"- Day {post['day']}《{post['title']}》"
             )
     fewshot = args.fewshot.read_text(encoding="utf-8") if args.fewshot else ""
 

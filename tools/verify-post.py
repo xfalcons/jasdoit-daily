@@ -60,7 +60,7 @@ def build_prompt(post_text: str, digest_lines: list[str]) -> str:
 1. 讀音與標音：ruby 讀音是否正確、自然。
 2. 自然性：每個日文句子是否是日本人實際會說、會寫的說法（語感、詞語搭配、語域）。中文直譯腔、生硬湊句、只有課本才出現的假句子都要指出，並建議自然的講法。
 3. N3 適切性：用字與句型是否符合 JLPT N3（不超綱、不過易）；不合適要指出。
-4. 重複度：與近五篇的主題/核心句是否重複（digest 如下）。
+4. 重複度：與近五篇的主題是否重複（digest 如下）。
 5. 中譯：每段中譯是否正確、自然（繁體中文）。
 6. 結構與長度：章節齊全、日文正文長度合理、內容連貫。
 
@@ -69,7 +69,7 @@ def build_prompt(post_text: str, digest_lines: list[str]) -> str:
 之後逐條列出 findings（編號、位置、問題、建議）；無問題寫「無重大 finding」。
 
 verdict 判準（照此分級，不要自行加嚴）：
-- FAIL＝不可發布的重大錯誤：ruby 讀音錯誤、明確文法錯誤、誤譯或漏譯改變語意、結構缺漏、與近五篇主題或核心句重複。
+- FAIL＝不可發布的重大錯誤：ruby 讀音錯誤、明確文法錯誤、誤譯或漏譯改變語意、結構缺漏、與近五篇主題重複。
 - FLAG＝會讓學習者學到錯誤內容或明顯誤導的問題：中文詞誤標日語讀音、教學解說與例句或常見辭典用法矛盾、同形異義詞比較未標明語言而造成混淆、例句示範錯誤用法。判準是「讀者照著學會學錯」，不是「寫得不夠好」。
 - PASS＝可自動發布。以下一律 PASS，只寫進 findings 供人工參考：JLPT 級別疑慮（JLPT 無官方詞表，稍進階詞彙只標「延伸詞彙」建議）、語感或更自然講法建議、稱謂語域補充、字數小幅差異、中譯可更精準。findings 多條不影響 PASS。
 
@@ -121,7 +121,7 @@ def main(argv=None) -> int:
     if args.digest and args.digest.is_file():
         for post in json.loads(args.digest.read_text(encoding="utf-8"))["posts"][-5:]:
             digest_lines.append(
-                f"- Day {post['day']}《{post['title']}》core：{post['core']}"
+                f"- Day {post['day']}《{post['title']}》"
             )
 
     # Resolved for both modes so a fake run can still assert which model a

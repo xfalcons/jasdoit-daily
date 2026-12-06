@@ -90,7 +90,7 @@ flowchart TD
 | `tools/daily-loop.py` | Orchestrator＋`Publisher`；arming、verdict、veto、degraded latch、PR/push |
 | `tools/generate-post.py` | 初稿（`AGENTS-teacher.md` persona）＋ `--revise` 讀音訂正（校訂者 persona） |
 | `tools/annotate-post.py` | Deterministic 讀音驗證；report 寫到 `data/annotations/<stem>.json` |
-| `tools/gate-post.py` | Deterministic 規則 QA；`length_band`、`GATE_EFFECTIVE_DAY = 18` |
+| `tools/gate-post.py` | Deterministic 規則 QA；`length_band` |
 | `tools/verify-post.py` | 跨模型審校（`VERIFY_MODEL`＋選填 `VERIFY_MODEL2`），`VERDICT:` 第一行制 |
 | `tools/tts-upload.py` | TTS 產音檔上 R2（`R2_*` env），live 沒拿到 URL 會 flag `tts_failed` |
 | `AGENTS-teacher.md` | writer persona（`build_sandbox` 會複製進 sandbox） |
@@ -105,7 +105,6 @@ flowchart TD
 - **verifier vendor preflight 是間接審批**：`GEN_MODEL` 和任一 verifier lane 設成同一家（例如都是 `z-ai/...`）不會 fail，但該 lane 被跳過並 flag `verifier_vendor`；全部 lane 都被跳過時等於無跨模型審校，run 必然走 PR。
 - **訂正只有一輪、而且只管讀音**：revise 模型改掉任何一個 `<rt>` 以外的 byte，整個 run 直接 `revision_violation` FAIL，不重試。惡意/笨拙的訂正不會污染正文。
 - **長度宣告是事後校正的**：模型寫「約 280 字」不可信；orchestrator 在 verify 前用 gate 的 reading-locked 實測數（去掉 `<rp>`/tag、ruby 以 `<rt>` 代換後的漢字＋假名計數）覆寫 front-matter description 和導言 blockquote，取到十位。
-- **Gate 有追溯豁免**：`GATE_EFFECTIVE_DAY = 18`，day < 18 的文章長度與週日提示檢查是 `not_applicable`，舊文不追溯。
 - **FAIL 三連會鎖引擎**：`enters_degraded` 在主題表連續日期上數到 3 個 live fail 就把 `engine-state.json` 的 `degraded` latch 起來，之後 schedule 一律強制 dry，要 2 次手動 dispatch 的 live PASS 才恢復（`recover_passes`）。
 - **live run 要求乾淨樹、且永不碰 ambient checkout**：所有 stage 在 `mkdtemp` sandbox 跑；發布用的 commit 在從 `origin/main` 開的 throwaway worktree 裡組（PR branch 刻意 base 在 ledger commit 之前的 `base`，所以 branch 永不帶 ledger，FLAG merge 不會衝突）。
 - **`pending_pr` 是終態不是錯**：branch 和 PR 都已存在時，rerun 該天直接 `FailRun("pending_pr")`——要嘛去 merge，要嘛刪 branch，引擎不會覆蓋。

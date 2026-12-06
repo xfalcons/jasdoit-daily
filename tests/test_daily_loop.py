@@ -992,7 +992,7 @@ class FrontMatterQuotingTest(unittest.TestCase):
         self.assertEqual(daily_loop.yaml_double_quoted("a\tb"), '"a\\tb"')
 
     def test_composed_post_front_matter_is_valid(self):
-        row = daily_loop.loop_support.ThemeRow(19, "小さな勝利", "重點", "核心句。")
+        row = daily_loop.loop_support.ThemeRow(19, "小さな勝利", "重點")
         post = daily_loop.compose_post(row, 19, date(2026, 11, 22), "body",
                                        '練習 "成功" 的表達', "pass", "https://x/y.mp3",
                                        "z-ai/glm-5.3",

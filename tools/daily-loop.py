@@ -387,7 +387,6 @@ def compose_post(row: loop_support.ThemeRow, day: int, day_date: date, body: str
         f"phase: {loop_support.phase_of_day(day)}",
         f"reading_title: {row.title_ja}",
         "level: N3",
-        f"core_sentence: {row.core_sentence}",
         f"audio_url: {audio_url or ''}",
         f"status: {status}",
         f"generated_by: {gen_model}@openrouter",
@@ -962,8 +961,7 @@ class Loop:
                 match = re.search(rf"^{key}:\s*(.*)$", text, re.M)
                 return match.group(1).strip().strip("\"'") if match else ""
 
-            posts.append({"day": int(m.group(1)), "title": fm_value("reading_title"),
-                          "core": fm_value("core_sentence")})
+            posts.append({"day": int(m.group(1)), "title": fm_value("reading_title")})
         path = self.sandbox / "digest.json"
         path.write_text(json.dumps({"posts": posts}, ensure_ascii=False), encoding="utf-8")
         return path

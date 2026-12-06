@@ -106,23 +106,34 @@ class ThemeRow:
     day: int
     title_ja: str
     focus: str
-    core_sentence: str
+
+
+DAY_TABLE_HEADER_RE = re.compile(r"^\|\s*Day\s*\|\s*日文標題\s*\|\s*內容重點[^|]*\|\s*$")
 
 
 def parse_theme_row(theme_text: str, day: int) -> ThemeRow | None:
-    """The per-day row `| N | 日文標題 | 內容重點 | 核心句 |` of the rotation
-    table. Unfilled phases have no row for the day, which select reads as
-    theme_row_missing."""
-    row_re = re.compile(
-        r"^\|\s*" + str(day) + r"\s*\|([^|]+)\|([^|]+)\|([^|]+)\|\s*$", re.M
-    )
-    m = row_re.search(theme_text)
-    if not m:
-        return None
-    cells = [c.strip() for c in m.groups()]
-    if not all(cells) or any("待填" in c for c in cells):
-        return None
-    return ThemeRow(day, *cells)
+    """The per-day row `| N | 日文標題 | 內容重點 |`, read only from tables
+    under a `| Day | 日文標題 | 內容重點 |` header so other numbered tables
+    (rotation order, phase overview) never match. Unfilled phases have no
+    row for the day, which select reads as theme_row_missing."""
+    in_day_table = False
+    for line in theme_text.splitlines():
+        if DAY_TABLE_HEADER_RE.match(line):
+            in_day_table = True
+            continue
+        if not line.startswith("|"):
+            in_day_table = False
+            continue
+        if not in_day_table:
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 3 or cells[0] != str(day):
+            continue
+        title_ja, focus = cells[1], cells[2]
+        if not title_ja or not focus or "待填" in title_ja + focus:
+            return None
+        return ThemeRow(day, title_ja, focus)
+    return None
 
 
 def theme_anchor(theme_text: str) -> tuple[int, int, int]:

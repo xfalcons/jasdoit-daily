@@ -63,7 +63,7 @@ PROMPT_RE = re.compile(r"^\d+\.\s")
 REQUIRED_EXTERNAL = ["cross_model", "n3_vocabulary"]
 CONSUMED_FIELDS = (
     "layout", "learning", "kind", "day", "phase", "date", "lang",
-    "reading_title", "level", "core_sentence",
+    "reading_title", "level",
 )
 
 HARD = "hard"
@@ -144,7 +144,6 @@ def reduce_verdict(results: Sequence[dict]) -> str:
     return "PASS"
 
 
-GATE_EFFECTIVE_DAY = 18  # operator decision 2026-11-20: rule QA binds day >= 18; earlier posts stand as published
 LENGTH_MAX_TOLERANCE_PCT = 10  # operator decision 2026-11-23: day-020 live run died at 305/300; gate passes up to this percent over the band maximum
 
 
@@ -263,8 +262,6 @@ def contract_issues(post: Post, anchor: date) -> tuple:
         mismatch("lang", "zh-TW", scalars.get("lang"))
     if not scalars.get("reading_title"):
         mismatch("reading_title", "<nonempty>", scalars.get("reading_title"))
-    if not scalars.get("core_sentence"):
-        mismatch("core_sentence", "<nonempty>", scalars.get("core_sentence"))
 
     raw_day = scalars.get("day")
     try:
@@ -904,11 +901,7 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
         minimum, maximum = length_band(day if day is not None else post.day)
         length_ev = ev("length", f"{count}/{maximum} characters", actual=count,
                        minimum=minimum, maximum=maximum, method="reading-locked-japanese-v1")
-        if post.day < GATE_EFFECTIVE_DAY:
-            legacy = f"day {post.day:03d} predates gate effective day {GATE_EFFECTIVE_DAY}"
-            results["length.maximum"] = na("length.maximum", legacy)
-            results["length.target_minimum"] = na("length.target_minimum", legacy)
-        elif ruby_issues:
+        if ruby_issues:
             results["length.maximum"] = blocked("length.maximum", "ruby.structure")
             results["length.target_minimum"] = blocked("length.target_minimum", "ruby.structure")
         else:
@@ -1063,11 +1056,6 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
     is_sunday = expected_date.weekday() == 6
     if day is None:
         results["writing.sunday"] = blocked("writing.sunday", "post.contract")
-    elif post.day < GATE_EFFECTIVE_DAY:
-        results["writing.sunday"] = na(
-            "writing.sunday",
-            f"day {post.day:03d} predates gate effective day {GATE_EFFECTIVE_DAY}",
-        )
     elif not writing and not is_sunday:
         results["writing.sunday"] = na("writing.sunday", f"{expected_date} is not a Sunday")
     elif not writing:

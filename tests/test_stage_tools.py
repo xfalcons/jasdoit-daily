@@ -56,10 +56,11 @@ class VerdictParsingTest(unittest.TestCase):
 
 class BuildPromptTest(unittest.TestCase):
     def test_prompt_carries_row_digest_and_sunday_toggle(self):
-        row = loop_support.ThemeRow(19, "小さな勝利を祝う", "慶祝小勝利", "小さな勝利を祝う人は、長く続く。")
-        sunday = generate_post.build_prompt("PERSONA", row, 19, True, "GOLD", ["- Day 18《仲間の存在》core：一人で学び、みんなで続ける。"])
+        row = loop_support.ThemeRow(19, "小さな勝利を祝う", "慶祝小勝利")
+        sunday = generate_post.build_prompt("PERSONA", row, 19, True, "GOLD", ["- Day 18《仲間の存在》"])
         weekday = generate_post.build_prompt("PERSONA", row, 19, False, "GOLD", [])
-        self.assertIn("小さな勝利を祝う人は、長く続く。", sunday)
+        self.assertIn("內容重點：慶祝小勝利", sunday)
+        self.assertNotIn("核心句", sunday)
         self.assertIn("Day 18《仲間の存在》", sunday)
         self.assertIn("週日寫作提示", sunday)
         self.assertNotIn("週日寫作提示", weekday)
@@ -76,7 +77,7 @@ class BuildPromptTest(unittest.TestCase):
 
 class VerifyPromptTest(unittest.TestCase):
     def test_verify_prompt_names_n3_and_repetition(self):
-        prompt = verify_post.build_prompt("POST", ["- Day 18《仲間の存在》core：…"])
+        prompt = verify_post.build_prompt("POST", ["- Day 18《仲間の存在》"])
         self.assertIn("N3 適切性", prompt)
         self.assertIn("重複度", prompt)
         self.assertIn("Day 18《仲間の存在》", prompt)
@@ -88,7 +89,7 @@ class VerifyPromptTest(unittest.TestCase):
         self.assertIn("日本人實際會說", prompt)
 
     def test_generate_prompt_demands_native_naturalness(self):
-        row = loop_support.ThemeRow(19, "小さな勝利を祝う", "慶祝小勝利", "小さな勝利を祝う人は、長く続く。")
+        row = loop_support.ThemeRow(19, "小さな勝利を祝う", "慶祝小勝利")
         prompt = generate_post.build_prompt("PERSONA", row, 19, False, "GOLD", [])
         self.assertIn("日本人實際會說", prompt)
         self.assertIn("日本人會這樣用嗎", prompt)
@@ -288,8 +289,7 @@ if __name__ == "__main__":
 class RubyBaseRuleTest(unittest.TestCase):
     """Both prompts state the ruby-base rule a real draft broke on 2026-11-22."""
 
-    ROW = loop_support.ThemeRow(20, "二十日の軌道修正", "檢視節奏，微調不重來",
-                                "進む方向は、少しずつ直していけばいい。")
+    ROW = loop_support.ThemeRow(20, "二十日の軌道修正", "檢視節奏，微調不重來")
 
     def test_generation_prompt_keeps_each_ruby_base_to_one_word(self):
         prompt = generate_post.build_prompt("persona", self.ROW, 20, False, "gold", [])

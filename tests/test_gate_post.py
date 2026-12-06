@@ -178,7 +178,7 @@ class LineSplitTest(unittest.TestCase):
     FM = (
         "---\n"
         "layout: post\nlearning: true\nkind: daily\nday: 18\nphase: 2\n"
-        "lang: zh-TW\nreading_title: t\ncore_sentence: c\n"
+        "lang: zh-TW\nreading_title: t\n"
         "---\n"
     )
 
@@ -208,7 +208,7 @@ class FrontMatterTest(unittest.TestCase):
         self.assertTrue(any("unbalanced quotes" in i for i in issues))
 
     def test_unclosed_flow_on_consumed_key_is_surfaced(self):
-        _, _, issues = self.parse("core_sentence: [unclosed\n")
+        _, _, issues = self.parse("reading_title: [unclosed\n")
         self.assertTrue(any("unclosed flow" in i for i in issues))
 
     def test_colon_line_without_key_syntax_is_surfaced(self):
