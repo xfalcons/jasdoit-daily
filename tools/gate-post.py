@@ -147,12 +147,18 @@ def reduce_verdict(results: Sequence[dict]) -> str:
 LENGTH_MAX_TOLERANCE_PCT = 10  # operator decision 2026-11-23: day-020 live run died at 305/300; gate passes up to this percent over the band maximum
 
 
-def length_band(day: int) -> tuple:
+# Mirrors loop_support.length_band and level_of_day; tests assert they agree.
+def length_band(day: int) -> tuple[int, int]:
     if day <= 30:
         return 250, 300
     if day <= 70:
         return 300, 400
-    return None, 450
+    return 400, 500
+
+
+def level_of_day(day: int) -> str:
+    """JLPT level a day's post targets: N3 through day 40, N2 after."""
+    return "N3" if day <= 40 else "N2"
 
 
 # --- post parsing -----------------------------------------------------------
@@ -287,9 +293,9 @@ def contract_issues(post: Post, anchor: date) -> tuple:
                          field="phase", expected="integer 1-10", observed=raw_phase))
 
     level = scalars.get("level")
-    if day is not None and day <= 30:
-        if level != "N3":
-            mismatch("level", "N3", level)
+    if day is not None:
+        if level != level_of_day(day):
+            mismatch("level", level_of_day(day), level)
     elif not level:
         mismatch("level", "<nonempty>", level)
 
@@ -917,15 +923,12 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
                 )
             else:
                 results["length.maximum"] = satisfied("length.maximum", length_ev)
-            if minimum is None:
-                results["length.target_minimum"] = na("length.target_minimum", "no target minimum for days 71-100")
-            else:
-                low_ev = ev("length", f"{count}/{minimum} characters", actual=count,
-                            minimum=minimum, maximum=maximum, method="reading-locked-japanese-v1")
-                results["length.target_minimum"] = (
-                    issue("length.target_minimum", low_ev) if count < minimum
-                    else satisfied("length.target_minimum", low_ev)
-                )
+            low_ev = ev("length", f"{count}/{minimum} characters", actual=count,
+                        minimum=minimum, maximum=maximum, method="reading-locked-japanese-v1")
+            results["length.target_minimum"] = (
+                issue("length.target_minimum", low_ev) if count < minimum
+                else satisfied("length.target_minimum", low_ev)
+            )
 
         results["ruby.coverage"] = (
             blocked("ruby.coverage", "ruby.structure") if ruby_issues

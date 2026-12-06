@@ -5,9 +5,9 @@ Usage:
     python tools/verify-post.py POST [--digest PATH]
 
 Condensed form of the manual day-15..18 review prompts, plus the
-N3-appropriateness item (Ruling A: a completed verifier PASS closes the
+JLPT-level appropriateness item (N3 or N2 per level_of_day) (Ruling A: a completed verifier PASS closes the
 n3_vocabulary seam for this run), the repetition item against the
-previous five titles/core sentences (amendment 17), and the naturalness
+previous five titles (amendment 17), and the naturalness
 item (2026-11-24: would a Japanese native actually use this sentence?).
 The response's first line must be `VERDICT: PASS|FLAG|FAIL`; anything
 unparseable is a model error (exit 4), never a guessed verdict.
@@ -52,14 +52,14 @@ def parse_verdict(response_text: str) -> str | None:
     return None
 
 
-def build_prompt(post_text: str, digest_lines: list[str]) -> str:
+def build_prompt(post_text: str, digest_lines: list[str], level: str) -> str:
     digest = "\n".join(digest_lines) or "-（無）"
-    return f"""你是日語 N3 教材的審校者（不同於產文的模型）。審下面這篇 Day 貼文，只看內容品質。
+    return f"""你是日語 {level} 教材的審校者（不同於產文的模型）。審下面這篇 Day 貼文，只看內容品質。
 
 檢查項目：
 1. 讀音與標音：ruby 讀音是否正確、自然。
 2. 自然性：每個日文句子是否是日本人實際會說、會寫的說法（語感、詞語搭配、語域）。中文直譯腔、生硬湊句、只有課本才出現的假句子都要指出，並建議自然的講法。
-3. N3 適切性：用字與句型是否符合 JLPT N3（不超綱、不過易）；不合適要指出。
+3. {level} 適切性：用字與句型是否符合 JLPT {level}（不超綱、不過易）；不合適要指出。
 4. 重複度：與近五篇的主題是否重複（digest 如下）。
 5. 中譯：每段中譯是否正確、自然（繁體中文）。
 6. 結構與長度：章節齊全、日文正文長度合理、內容連貫。
@@ -117,6 +117,11 @@ def main(argv=None) -> int:
     except OSError as exc:
         print(f"verify-post: cannot read {args.post}: {exc}", file=sys.stderr)
         return 1
+    day_match = loop_support.DAY_FM_RE.search(post_text)
+    if not day_match:
+        print(f"verify-post: no 'day:' front-matter in {args.post}", file=sys.stderr)
+        return 1
+    level = loop_support.level_of_day(int(day_match.group(1)))
     digest_lines = []
     if args.digest and args.digest.is_file():
         for post in json.loads(args.digest.read_text(encoding="utf-8"))["posts"][-5:]:
@@ -141,7 +146,7 @@ def main(argv=None) -> int:
             print("verify-post: OPENROUTER_API_KEY not set", file=sys.stderr)
             return TRANSPORT
         try:
-            response, usage = call_openrouter(model, build_prompt(post_text, digest_lines), api_key)
+            response, usage = call_openrouter(model, build_prompt(post_text, digest_lines, level), api_key)
         except (urllib.error.URLError, ValueError, KeyError, json.JSONDecodeError, OSError) as exc:
             print(f"verify-post: model/transport error: {exc}", file=sys.stderr)
             return TRANSPORT

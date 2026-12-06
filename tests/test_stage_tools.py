@@ -65,6 +65,10 @@ class BuildPromptTest(unittest.TestCase):
         self.assertIn("週日寫作提示", sunday)
         self.assertNotIn("週日寫作提示", weekday)
         self.assertIn("250–300 字", sunday)
+        self.assertIn("難度 N3", sunday)
+        late = generate_post.build_prompt("PERSONA", row, 71, False, "GOLD", [])
+        self.assertIn("難度 N2", late)
+        self.assertIn("400–500 字", late)
         self.assertIn("JMdict", sunday)
 
     def test_strip_outer_fence(self):
@@ -77,14 +81,15 @@ class BuildPromptTest(unittest.TestCase):
 
 class VerifyPromptTest(unittest.TestCase):
     def test_verify_prompt_names_n3_and_repetition(self):
-        prompt = verify_post.build_prompt("POST", ["- Day 18《仲間の存在》"])
+        prompt = verify_post.build_prompt("POST", ["- Day 18《仲間の存在》"], "N3")
         self.assertIn("N3 適切性", prompt)
+        self.assertIn("N2 適切性", verify_post.build_prompt("POST", [], "N2"))
         self.assertIn("重複度", prompt)
         self.assertIn("Day 18《仲間の存在》", prompt)
         self.assertIn("VERDICT:", prompt)
 
     def test_verify_prompt_checks_native_naturalness(self):
-        prompt = verify_post.build_prompt("POST", [])
+        prompt = verify_post.build_prompt("POST", [], "N3")
         self.assertIn("自然性", prompt)
         self.assertIn("日本人實際會說", prompt)
 

@@ -147,12 +147,17 @@ def phase_of_day(day: int) -> int:
     return (day - 1) // 10 + 1
 
 
-def length_band(day: int) -> tuple[int | None, int]:
+def length_band(day: int) -> tuple[int, int]:
     if day <= 30:
         return 250, 300
     if day <= 70:
         return 300, 400
-    return None, 450
+    return 400, 500
+
+
+def level_of_day(day: int) -> str:
+    """JLPT level a day's post targets: N3 through day 40, N2 after."""
+    return "N3" if day <= 40 else "N2"
 
 
 @dataclass(frozen=True)

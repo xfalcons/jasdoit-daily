@@ -50,7 +50,8 @@ class Parser(argparse.ArgumentParser):
 def build_prompt(persona: str, row: loop_support.ThemeRow, day: int, is_sunday: bool,
                  fewshot: str, digest_lines: list[str]) -> str:
     lo, hi = loop_support.length_band(day)
-    target = f"{hi - 60}–{hi - 20}" if lo is None else f"{(lo + hi) // 2 - 15}–{(lo + hi) // 2}"
+    target = f"{(lo + hi) // 2 - 15}–{(lo + hi) // 2}"
+    level = loop_support.level_of_day(day)
     writing = (
         f"\n- 今天是週日：文末必須有「## 週日寫作提示」section，5–8 條編號寫作提示（`1. ` 開頭），"
         if is_sunday else "\n- 今天不是週日：不要寫作提示 section。"
@@ -71,7 +72,7 @@ def build_prompt(persona: str, row: loop_support.ThemeRow, day: int, is_sunday: 
 - `## 3 個重點單字`：三張 `### 1. `～`### 3. ` 編號卡片，各含 **詞性**、**意思**、**常見搭配**（至少 2 項）、**例句**（日文＋中譯 span）。
 - `## 1 個重點文法`：一個 `### ` 文法點，含 **核心語意**、**接續**、**例句**（日文＋中譯）、**比較與注意**。
 - 最後一行是授權標示：必須同時出現 `JMdict` 與 `EDRDG` 字樣。
-- 難度 N3：用字與句型貼近 JLPT N3，不出戲、不超綱。
+- 難度 {level}：用字與句型貼近 JLPT {level}，不出戲、不超綱。
 - 自然性：每個日文句子都必須是日本人實際會說、會寫的日語；寫每句時自問「日本人會這樣用嗎？」。避免中文直譯腔、生硬湊句，或只出現在課本的不自然說法；詞語搭配與語域以日常自然語感為準。
 {writing}
 ## 不可重複（近篇 digest）

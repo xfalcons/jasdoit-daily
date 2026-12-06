@@ -113,6 +113,28 @@ class AudioKeyTest(unittest.TestCase):
         self.assertIsNone(loop_support.public_audio_url(None, 18))
 
 
+class LevelAndLengthTest(unittest.TestCase):
+    def test_level_switches_to_n2_after_day_40(self):
+        self.assertEqual(loop_support.level_of_day(1), "N3")
+        self.assertEqual(loop_support.level_of_day(40), "N3")
+        self.assertEqual(loop_support.level_of_day(41), "N2")
+        self.assertEqual(loop_support.level_of_day(100), "N2")
+
+    def test_length_bands(self):
+        self.assertEqual(loop_support.length_band(30), (250, 300))
+        self.assertEqual(loop_support.length_band(70), (300, 400))
+        self.assertEqual(loop_support.length_band(71), (400, 500))
+
+    def test_gate_copy_agrees_for_every_day(self):
+        spec = importlib.util.spec_from_file_location("gate_post_mirror", ROOT / "tools" / "gate-post.py")
+        gate = importlib.util.module_from_spec(spec)
+        sys.modules["gate_post_mirror"] = gate
+        spec.loader.exec_module(gate)
+        for day in range(1, 101):
+            self.assertEqual(gate.length_band(day), loop_support.length_band(day), day)
+            self.assertEqual(gate.level_of_day(day), loop_support.level_of_day(day), day)
+
+
 class ThemeRowTest(unittest.TestCase):
     def test_parses_real_row(self):
         theme = (ROOT / "tests" / "fixtures" / "japanese-theme-rotation.md").read_text(encoding="utf-8")

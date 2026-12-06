@@ -386,7 +386,7 @@ def compose_post(row: loop_support.ThemeRow, day: int, day_date: date, body: str
         f"day: {day}",
         f"phase: {loop_support.phase_of_day(day)}",
         f"reading_title: {row.title_ja}",
-        "level: N3",
+        f"level: {loop_support.level_of_day(day)}",
         f"audio_url: {audio_url or ''}",
         f"status: {status}",
         f"generated_by: {gen_model}@openrouter",
@@ -762,7 +762,7 @@ class Loop:
             self.cost_usd = meta["cost_usd"]
         description, body = split_draft(raw_draft.read_text(encoding="utf-8"))
         if not description:
-            description = f"Day {self.day}：{row.focus}。N3 短文與中日對照。"
+            description = f"Day {self.day}：{row.focus}。{loop_support.level_of_day(self.day)} 短文與中日對照。"
         self.stem = f"day-{self.day:03d}-{romaji_slug(row.title_ja)}"
         self.post = self.sandbox / "source" / "_posts" / f"{self.stem}.md"
         self.post.write_text(
