@@ -6,7 +6,10 @@
     <h1><%= page.reading_title || page.title %></h1>
     <p><%= page.description || theme.tagline %></p>
     <% if (page.audio_url) { %>
-    <audio controls preload="none" src="<%= page.audio_url %>"></audio>
+    <div class="audio-player">
+      <audio controls preload="none" src="<%= page.audio_url %>"></audio>
+      <button type="button" class="audio-loop" data-audio-loop aria-pressed="false" hidden>重覆播放 <span data-state>關</span></button>
+    </div>
     <% } %>
   </header>
   <div class="post-grid">

@@ -1362,7 +1362,10 @@ def run_engine(args, env, out=sys.stdout, repo_root: Path | None = None,
             loop.say(DEGRADE_BLOCK_BANNER)
         loop.say(DISARMED_BANNER)
 
-    shutil.rmtree(sandbox, ignore_errors=True)
+    if getattr(args, "keep_sandbox", False) and not live:
+        loop.say(f"sandbox kept for preview: {sandbox}")
+    else:
+        shutil.rmtree(sandbox, ignore_errors=True)
     return (2 if loop.result == "fail" or publish_failed else 0), loop
 
 
@@ -1377,6 +1380,8 @@ def main(argv=None) -> int:
     parser.add_argument("--live", action="store_true", help="publish (commit/push/upload)")
     parser.add_argument("--dry-run", dest="dry_run", action="store_true",
                         help="run every stage, write nothing outside a temp sandbox")
+    parser.add_argument("--keep-sandbox", dest="keep_sandbox", action="store_true",
+                        help="dry runs only: keep the temp sandbox (post, annotation, audio) for local preview")
     args = parser.parse_args(argv)
     code, _ = run_engine(args, {})
     return code

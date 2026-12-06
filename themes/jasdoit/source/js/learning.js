@@ -1,4 +1,35 @@
 (() => {
+  // Repeat toggle: keeps replaying the article audio until paused.
+  const audio = document.querySelector(".audio-player audio");
+  const loopButton = document.querySelector("[data-audio-loop]");
+  if (!audio || !loopButton) return;
+
+  function applyLoop(enabled) {
+    audio.loop = enabled;
+    loopButton.setAttribute("aria-pressed", String(enabled));
+    loopButton.querySelector("[data-state]").textContent = enabled ? "開" : "關";
+  }
+
+  let enabled = false;
+  try {
+    enabled = localStorage.getItem("jasdoit-audio-loop") === "true";
+  } catch {
+    /* The toggle also works when storage is unavailable. */
+  }
+  applyLoop(enabled);
+  loopButton.addEventListener("click", () => {
+    enabled = !enabled;
+    applyLoop(enabled);
+    try {
+      localStorage.setItem("jasdoit-audio-loop", String(enabled));
+    } catch {
+      /* Optional persistence. */
+    }
+  });
+  loopButton.hidden = false;
+})();
+
+(() => {
   const article = document.querySelector(
     '.article-content[data-learning="true"]',
   );

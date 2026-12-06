@@ -572,6 +572,34 @@ rt {
 .reading-tools[hidden] {
   display: none;
 }
+.audio-player {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.audio-loop {
+  border: 1px solid #ccd5c3;
+  border-radius: 3px;
+  padding: 7px 9px;
+  background: var(--white);
+  color: var(--green);
+  font-size: 11px;
+  cursor: pointer;
+}
+.audio-loop[hidden] {
+  display: none;
+}
+.audio-loop[aria-pressed="false"] {
+  color: var(--muted);
+  background: #eaece3;
+}
+.audio-loop [data-state] {
+  border-left: 1px solid #d7dfce;
+  margin-left: 5px;
+  padding-left: 6px;
+  font-size: 10px;
+}
 .tools-label {
   font-size: 10px;
   color: var(--muted);
