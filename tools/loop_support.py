@@ -148,11 +148,11 @@ def phase_of_day(day: int) -> int:
 
 
 def length_band(day: int) -> tuple[int, int]:
-    if day <= 30:
+    if day <= 40:
         return 250, 300
     if day <= 70:
-        return 300, 400
-    return 400, 500
+        return 300, 350
+    return 350, 400
 
 
 def level_of_day(day: int) -> str:

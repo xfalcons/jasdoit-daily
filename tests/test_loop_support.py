@@ -121,9 +121,10 @@ class LevelAndLengthTest(unittest.TestCase):
         self.assertEqual(loop_support.level_of_day(100), "N2")
 
     def test_length_bands(self):
-        self.assertEqual(loop_support.length_band(30), (250, 300))
-        self.assertEqual(loop_support.length_band(70), (300, 400))
-        self.assertEqual(loop_support.length_band(71), (400, 500))
+        self.assertEqual(loop_support.length_band(40), (250, 300))
+        self.assertEqual(loop_support.length_band(41), (300, 350))
+        self.assertEqual(loop_support.length_band(70), (300, 350))
+        self.assertEqual(loop_support.length_band(71), (350, 400))
 
     def test_gate_copy_agrees_for_every_day(self):
         spec = importlib.util.spec_from_file_location("gate_post_mirror", ROOT / "tools" / "gate-post.py")

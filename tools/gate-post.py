@@ -149,11 +149,11 @@ LENGTH_MAX_TOLERANCE_PCT = 10  # operator decision 2026-11-23: day-020 live run 
 
 # Mirrors loop_support.length_band and level_of_day; tests assert they agree.
 def length_band(day: int) -> tuple[int, int]:
-    if day <= 30:
+    if day <= 40:
         return 250, 300
     if day <= 70:
-        return 300, 400
-    return 400, 500
+        return 300, 350
+    return 350, 400
 
 
 def level_of_day(day: int) -> str:

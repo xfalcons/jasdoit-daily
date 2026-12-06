@@ -4,7 +4,7 @@
 
 引擎讀取欄位：`| Day | 日文標題 | 內容重點 |`（`tools/loop_support.py` 的 `parse_theme_row`，只讀這個表頭底下的列）。
 
-程度與字數（`level_of_day`、`length_band`）：Day 1–40 JLPT N3、Day 41–100 JLPT N2；Day 1–30 250–300 字、Day 31–70 300–400 字、Day 71–100 400–500 字。
+程度與字數（`level_of_day`、`length_band`）：Day 1–40 JLPT N3、Day 41–100 JLPT N2；Day 1–40 250–300 字、Day 41–70 300–350 字、Day 71–100 350–400 字（抄寫約 15 分鐘的量）。
 
 ## 結構說明
 

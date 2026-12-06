@@ -68,7 +68,7 @@ class BuildPromptTest(unittest.TestCase):
         self.assertIn("難度 N3", sunday)
         late = generate_post.build_prompt("PERSONA", row, 71, False, "GOLD", [])
         self.assertIn("難度 N2", late)
-        self.assertIn("400–500 字", late)
+        self.assertIn("350–400 字", late)
         self.assertIn("JMdict", sunday)
 
     def test_strip_outer_fence(self):
