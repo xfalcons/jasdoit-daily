@@ -115,14 +115,14 @@ class AudioKeyTest(unittest.TestCase):
 
 class ThemeRowTest(unittest.TestCase):
     def test_parses_real_row(self):
-        theme = (ROOT / "aidd-docs" / "references" / "japanese-theme-rotation.md").read_text(encoding="utf-8")
+        theme = (ROOT / "tests" / "fixtures" / "japanese-theme-rotation.md").read_text(encoding="utf-8")
         row = loop_support.parse_theme_row(theme, 19)
         self.assertEqual(row.title_ja, "小さな勝利を祝う")
         self.assertEqual(row.core_sentence, "小さな勝利を祝う人は、学びを長く続けられる。")
         self.assertIsNone(loop_support.parse_theme_row(theme, 101))
 
     def test_anchor_and_phase(self):
-        theme = (ROOT / "aidd-docs" / "references" / "japanese-theme-rotation.md").read_text(encoding="utf-8")
+        theme = (ROOT / "tests" / "fixtures" / "japanese-theme-rotation.md").read_text(encoding="utf-8")
         self.assertEqual(loop_support.theme_anchor(theme), (2026, 11, 4))
         self.assertEqual(loop_support.phase_of_day(19), 2)
         self.assertEqual(loop_support.phase_of_day(30), 3)
@@ -178,7 +178,7 @@ class SpokenTextTest(unittest.TestCase):
             loop_support.extract_spoken(post)
 
     def test_real_post_extracts_clean(self):
-        post = (ROOT / "source" / "_posts" / "day-018-nakama-no-sonzai.md").read_text(encoding="utf-8")
+        post = (ROOT / "tests" / "fixtures" / "posts" / "day-018-nakama-no-sonzai.md").read_text(encoding="utf-8")
         result = loop_support.extract_spoken(post)
         self.assertEqual(result.day, 18)
         self.assertNotIn("<", result.spoken)

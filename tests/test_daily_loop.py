@@ -67,15 +67,15 @@ class FixtureRepo:
         (self.root / "source" / "_posts").mkdir(parents=True)
         (self.root / "data" / "annotations").mkdir(parents=True)
         shutil.copy2(
-            ROOT / "aidd-docs" / "references" / "japanese-theme-rotation.md",
+            ROOT / "tests" / "fixtures" / "japanese-theme-rotation.md",
             self.root / "aidd-docs" / "references" / "japanese-theme-rotation.md",
         )
         shutil.copy2(
-            ROOT / "source" / "_posts" / "day-018-nakama-no-sonzai.md",
+            ROOT / "tests" / "fixtures" / "posts" / "day-018-nakama-no-sonzai.md",
             self.root / "source" / "_posts" / "day-018-nakama-no-sonzai.md",
         )
         shutil.copy2(
-            ROOT / "data" / "annotations" / "day-018-nakama-no-sonzai.json",
+            ROOT / "tests" / "fixtures" / "annotations" / "day-018-nakama-no-sonzai.json",
             self.root / "data" / "annotations" / "day-018-nakama-no-sonzai.json",
         )
         (self.root / "AGENTS-teacher.md").write_text("# persona\n", encoding="utf-8")

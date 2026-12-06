@@ -19,7 +19,7 @@ _spec.loader.exec_module(gate)
 
 
 def japanese_lines(post_name):
-    post = gate.load_post(ROOT / "source" / "_posts" / post_name)
+    post = gate.load_post(ROOT / "tests" / "fixtures" / "posts" / post_name)
     sections, _, _ = gate.detect_sections(post.lines, offset=post.body_start)
     japanese = [s for s in sections if s.kind == "japanese"]
     assert len(japanese) == 1, post_name

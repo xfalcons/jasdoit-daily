@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory() as tmp:
 });
 
 test('Day 25 的 Frontmatter 可由 Hexo 解析，原始報告不進入文章本文', () => {
-  const post = fs.readFileSync(path.join(root, 'source/_posts/day-025-mainichiaukotoba.md'), 'utf8');
+  const post = fs.readFileSync(path.join(root, 'tests/fixtures/posts/day-025-mainichiaukotoba.md'), 'utf8');
   const parsed = frontMatter.parse(post);
   assert.equal(parsed.status, 'flag');
   assert.deepEqual(parsed.verifier_reports.map(report => [report.model, report.verdict]), [
