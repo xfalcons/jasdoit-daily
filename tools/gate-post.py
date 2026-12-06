@@ -81,6 +81,7 @@ CHECKS = {
     "ruby.structure": HARD,
     "ruby.coverage": HARD,
     "translations.paragraphs": HARD,
+    "recitation.excerpt": HARD,
     "vocabulary.cards": HARD,
     "grammar.point": HARD,
     "writing.sunday": HARD,
@@ -144,6 +145,7 @@ def reduce_verdict(results: Sequence[dict]) -> str:
     return "PASS"
 
 
+RECITATION_BAND = (60, 100)  # reading-locked characters: two or three sentences to memorize
 LENGTH_MAX_TOLERANCE_PCT = 10  # operator decision 2026-11-23: day-020 live run died at 305/300; gate passes up to this percent over the band maximum
 
 
@@ -419,6 +421,8 @@ class Section:
 def classify_heading(label: str):
     if re.fullmatch(r"日文文章([:：].*)?", label):
         return "japanese"
+    if label == "背誦段":
+        return "recitation"
     if label == "3 個重點單字":
         return "vocabulary"
     if label == "1 個重點文法":
@@ -518,6 +522,40 @@ def translation_spans(quote_block_lines: Sequence):
     scanner.feed(content)
     scanner.close()
     return [s for s in scanner.spans if s]
+
+
+def recitation_result(japanese, recitation):
+    """The 背誦段 is one paragraph copied verbatim (ruby markup included) from
+    the 日文文章 prose, RECITATION_BAND characters long, followed by exactly
+    one translation blockquote."""
+    blocks = split_blocks(recitation.lines)
+    evidence = []
+    if [kind for kind, _, _ in blocks] != ["prose", "quote"]:
+        evidence.append(ev("observation",
+                           "expected one Japanese paragraph followed by one translation blockquote",
+                           observed=[kind for kind, _, _ in blocks]))
+        return issue("recitation.excerpt", *evidence)
+    (_, no, prose_lines), (_, quote_no, quote_lines) = blocks
+    if len(translation_spans(quote_lines)) != 1:
+        evidence.append(ev("observation",
+                           f"L{quote_no}: blockquote is not exactly one complete zh-Hant translation span",
+                           line=quote_no))
+
+    def squash(lines):
+        return re.sub(r"\s+", "", "".join(sl.text for sl in lines))
+
+    article = squash(sl for kind, _, block in split_blocks(japanese.lines) if kind == "prose" for sl in block)
+    if squash(prose_lines) not in article:
+        evidence.append(ev("observation",
+                           f"L{no}: excerpt is not a verbatim passage of the 日文文章 (ruby included)",
+                           line=no))
+    minimum, maximum = RECITATION_BAND
+    count = canonical_count(prose_lines)
+    if not minimum <= count <= maximum:
+        evidence.append(ev("length", f"{count} characters, expected {minimum}-{maximum}",
+                           actual=count, minimum=minimum, maximum=maximum,
+                           method="reading-locked-japanese-v1", line=no))
+    return issue("recitation.excerpt", *evidence) if evidence else satisfied("recitation.excerpt")
 
 
 # --- counting and ruby -------------------------------------------------------
@@ -848,9 +886,10 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
         issue("intro.structure", *intro_evidence) if not intro_ok else satisfied("intro.structure")
     )
 
-    order = ["japanese", "vocabulary", "grammar"]
+    order = ["japanese", "recitation", "vocabulary", "grammar"]
     section_evidence = []
-    for kind, label in (("japanese", "日文文章"), ("vocabulary", "3 個重點單字"), ("grammar", "1 個重點文法")):
+    for kind, label in (("japanese", "日文文章"), ("recitation", "背誦段"),
+                        ("vocabulary", "3 個重點單字"), ("grammar", "1 個重點文法")):
         found = by_kind.get(kind, [])
         if not found:
             section_evidence.append(ev("observation", f"missing ## {label} section"))
@@ -956,6 +995,12 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
             issue("translations.paragraphs", *translation_evidence)
             if translation_evidence else satisfied("translations.paragraphs")
         )
+
+    recitations = by_kind.get("recitation", [])
+    if japanese is None or len(recitations) != 1:
+        results["recitation.excerpt"] = blocked("recitation.excerpt", "sections.required")
+    else:
+        results["recitation.excerpt"] = recitation_result(japanese, recitations[0])
 
     vocab = by_kind.get("vocabulary", [None])[0]
     if vocab is None:

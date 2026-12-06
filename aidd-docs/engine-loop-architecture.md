@@ -4,7 +4,7 @@ daily-loop 引擎的架構說明，回答核心問題：**手動 loop 上，誰�
 
 ## Overview
 
-「手動 loop」是 `.github/workflows/daily-loop.yml` 裡的單一 job `loop`：除了 checkout 和裝 dependency，整個 workflow 只做一件事 — 執行 `python tools/daily-loop.py`。所有 arming 判斷、verdict 計算、審批與發布政策都住在 `tools/daily-loop.py` 這個 orchestrator 裡（workflow YAML 只是 env 和 inputs 的通道）。它為「某一天」產出一篇 Hexo post（日文 N3／N2 短文＋中日對照＋單字卡＋文法＋ruby 標音＋TTS 音檔），全程在 temp sandbox 中跑，live 模式才會 commit/push/upload。
+「手動 loop」是 `.github/workflows/daily-loop.yml` 裡的單一 job `loop`：除了 checkout 和裝 dependency，整個 workflow 只做一件事 — 執行 `python tools/daily-loop.py`。所有 arming 判斷、verdict 計算、審批與發布政策都住在 `tools/daily-loop.py` 這個 orchestrator 裡（workflow YAML 只是 env 和 inputs 的通道）。它為「某一天」產出一篇 Hexo post（日文 N3／N2 短文＋中日對照＋背誦段＋單字卡＋文法＋ruby 標音＋TTS 音檔），全程在 temp sandbox 中跑，live 模式才會 commit/push/upload。
 
 流程共有四種 actor：
 
@@ -46,7 +46,7 @@ daily-loop 引擎的架構說明，回答核心問題：**手動 loop 上，誰�
 ### 3. 誰校稿：三層，兩層 deterministic、一層跨模型（一到兩個 verifier）
 
 1. **`annotate-post.py`（讀音校稿，純 deterministic）**：用 UniDict tokenization、JMdict attestation、pykakasi 三方證據驗證每個 ruby `<rt>` 讀音。divergent → exit 2。
-2. **`gate-post.py`（規則校稿，純 deterministic）**：結構、長度上限（帶 10% 容忍，超過容忍才 FAIL）/下限、ruby coverage、每段中日對照、單字卡、文法、週日寫作提示、JMdict/EDRDG 授權行、annotation freshness、gold corpus byte-identical replay。HARD issue 整篇 FAIL。
+2. **`gate-post.py`（規則校稿，純 deterministic）**：結構、長度上限（帶 10% 容忍，超過容忍才 FAIL）/下限、ruby coverage、每段中日對照、背誦段（正文逐字摘錄 60–100 字，含 ruby）、單字卡、文法、週日寫作提示、JMdict/EDRDG 授權行、annotation freshness、gold corpus byte-identical replay。HARD issue 整篇 FAIL。
 3. **`verify-post.py`（內容品質校稿，跨模型）**：審讀音自然度、**句子自然性（日本人實際會不會這樣用）**、JLPT 程度適切性（N3／N2）、重複度、中譯、結構。verify stage 逐 lane 跑（2026-11-24）：`VERIFY_MODEL`（default `openai/gpt-6.1-sol`）先跑，`VERIFY_MODEL2` 有設再跑第二次（同一份 prompt、不同模型）。verdict 取最壞：任一 verifier FAIL（exit 2）→ 整個 run `verifier_fail`；任一 FLAG（exit 3）→ 累積 flag（run 變 FLAG 走 PR）；回應第一行不是 `VERDICT: ...` 一律視為 transport error（exit 4），`retry_transport` 逐 lane 重試一次。select stage 的 preflight 逐 lane 檢查：與 `GEN_MODEL` **不同 vendor** 才上場（`loop_support.vendors_distinct`），同家的 lane 被 flag `verifier_vendor` 並跳過；`VERIFY_MODEL2` 與 `VERIFY_MODEL` 相同時直接丟棄該 lane（重複 lane 沒有第二意見的價值）。front-matter `verified_by` 列實際上場的 lanes；run record 另記 `model_verify2`（設定值）。
 
 三層的結果在 orchestrator 匯合：任何 flag（gate soft reason、`verifier_flag`、`low_confidence`、`tts_failed`…）都讓 `loop.result = "flag"`；只有全綠才是 `"pass"`。

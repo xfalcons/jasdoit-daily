@@ -66,6 +66,7 @@ class BuildPromptTest(unittest.TestCase):
         self.assertNotIn("週日寫作提示", weekday)
         self.assertIn("250–300 字", sunday)
         self.assertIn("難度 N3", sunday)
+        self.assertIn("## 背誦段", sunday)
         late = generate_post.build_prompt("PERSONA", row, 71, False, "GOLD", [])
         self.assertIn("難度 N2", late)
         self.assertIn("350–400 字", late)

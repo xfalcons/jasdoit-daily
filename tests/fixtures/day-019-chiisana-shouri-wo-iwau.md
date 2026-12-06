@@ -39,6 +39,12 @@ description: "Day 19：慶祝小勝利。以約 280 字的 N3 短文、漢字標
 
 > <span lang="zh-Hant" data-translation>即使不在身邊，願意讀我文章的人，也是我的夥伴。雖然是一個人學習，但有大家支持，我才能持續下去。想說一聲，今天也謝謝你們。「一個人學，大家一起堅持下去」。</span>
 
+## 背誦段
+
+そばにいなくても、<ruby>読<rp>（</rp><rt>よ</rt><rp>）</rp></ruby>んでくれる<ruby>人<rp>（</rp><rt>ひと</rt><rp>）</rp></ruby>たちは、<ruby>私<rp>（</rp><rt>わたし</rt><rp>）</rp></ruby>の<ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>です。<ruby>一人<rp>（</rp><rt>ひとり</rt><rp>）</rp></ruby>で<ruby>勉強<rp>（</rp><rt>べんきょう</rt><rp>）</rp></ruby>していますが、みんなに<ruby>支<rp>（</rp><rt>ささ</rt><rp>）</rp></ruby>えられて<ruby>続<rp>（</rp><rt>つづ</rt><rp>）</rp></ruby>けています。
+
+> <span lang="zh-Hant" data-translation>即使不在身邊，願意讀我文章的人，也是我的夥伴。雖然是一個人學習，但有大家支持，我才能持續下去。</span>
+
 ## 3 個重點單字
 
 ### 1. <ruby>仲間<rp>（</rp><rt>なかま</rt><rp>）</rp></ruby>

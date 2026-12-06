@@ -291,6 +291,50 @@ class AnnotationContractTest(unittest.TestCase):
         self.assertTrue(any("surrogate" in e["detail"] for e in issues))
 
 
+class RecitationExcerptTest(unittest.TestCase):
+    FIXTURE = ROOT / "tests" / "fixtures" / "day-019-chiisana-shouri-wo-iwau.md"
+
+    def check(self, mutate=lambda text: text):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / self.FIXTURE.name
+            path.write_text(mutate(self.FIXTURE.read_text(encoding="utf-8")), encoding="utf-8")
+            post = gate.load_post(path)
+        sections, _, _ = gate.detect_sections(post.lines, offset=post.body_start)
+        by_kind = {s.kind: s for s in sections}
+        return gate.recitation_result(by_kind["japanese"], by_kind["recitation"])
+
+    def recitation_line(self, text):
+        lines = text.split("\n")
+        return lines[lines.index("## 背誦段") + 2]
+
+    def test_verbatim_excerpt_passes(self):
+        self.assertEqual(self.check()["state"], "satisfied")
+
+    def test_changed_ruby_fails(self):
+        def mutate(text):
+            line = self.recitation_line(text)
+            return text.replace("\n" + line + "\n", "\n" + line.replace("<rt>なかま</rt>", "<rt>なかよし</rt>") + "\n")
+        result = self.check(mutate)
+        self.assertEqual(result["state"], "issue")
+        self.assertIn("verbatim", result["evidence"][0]["detail"])
+
+    def test_too_short_excerpt_fails(self):
+        def mutate(text):
+            line = self.recitation_line(text)
+            return text.replace("\n" + line + "\n", "\n" + line.split("。")[0] + "。\n")
+        result = self.check(mutate)
+        self.assertEqual(result["state"], "issue")
+        self.assertEqual(result["evidence"][0]["kind"], "length")
+
+    def test_missing_translation_fails(self):
+        def mutate(text):
+            head, tail = text.split("## 背誦段", 1)
+            body, rest = tail.split("## 3 個重點單字", 1)
+            body = "\n".join(l for l in body.split("\n") if not l.startswith(">"))
+            return head + "## 背誦段" + body + "## 3 個重點單字" + rest
+        self.assertEqual(self.check(mutate)["state"], "issue")
+
+
 class LengthMaximumToleranceTest(unittest.TestCase):
     FIXTURE = ROOT / "tests" / "fixtures" / "day-019-chiisana-shouri-wo-iwau.md"
     ANCHOR = gate.date(2026, 11, 4)
@@ -298,13 +342,14 @@ class LengthMaximumToleranceTest(unittest.TestCase):
     def gated_report(self, count):
         lines = self.FIXTURE.read_text(encoding="utf-8").split("\n")
         start = next(i for i, l in enumerate(lines) if l.startswith("## 日文文章"))
-        end = next(i for i, l in enumerate(lines) if l.startswith("## 3 個重點單字"))
+        end = next(i for i, l in enumerate(lines) if l.startswith("## 背誦段"))
         prose = [i for i in range(start, end)
                  if lines[i].strip() and not lines[i].startswith(("#", ">"))]
         parts = [count // len(prose)] * len(prose)
         parts[-1] += count - sum(parts)
         for i, n in zip(prose, parts):
             lines[i] = "あ" * n
+        lines[end + 2] = "あ" * 80  # keep the recitation a verbatim excerpt
         with tempfile.TemporaryDirectory() as tmp:
             post_path = Path(tmp) / self.FIXTURE.name
             raw = "\n".join(lines).encode("utf-8")

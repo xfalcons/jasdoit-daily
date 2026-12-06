@@ -62,7 +62,7 @@ def build_prompt(post_text: str, digest_lines: list[str], level: str) -> str:
 3. {level} 適切性：用字與句型是否符合 JLPT {level}（不超綱、不過易）；不合適要指出。
 4. 重複度：與近五篇的主題是否重複（digest 如下）。
 5. 中譯：每段中譯是否正確、自然（繁體中文）。
-6. 結構與長度：章節齊全、日文正文長度合理、內容連貫。
+6. 結構與長度：章節齊全、日文正文長度合理、內容連貫；背誦段是否挑了正文中最值得背誦的句子（只寫進 findings，不影響 verdict）。
 
 輸出格式（嚴格）：
 第一行只能是 `VERDICT: PASS`、`VERDICT: FLAG` 或 `VERDICT: FAIL` 之一。
