@@ -3,7 +3,7 @@
   "schema": 1,
   "post": "day-001-arigatou-nokazudakeyutakaninaru",
   "day": 1,
-  "post_sha256": "e0ec1ea2a2cf72ec1226e077fb480b5d6a26d32bbdce72afd164acac16f04034",
+  "post_sha256": "9d546cb881d54ec7add73a50d0b85a56226787c888fef7314443b260a08fddee",
   "sources": {
     "python": "3.13.7",
     "fugashi": "1.5.2",
@@ -13,10 +13,10 @@
     "pykakasi": "2.3.0"
   },
   "counts": {
-    "ruby": 145,
-    "regions": 145,
-    "ok": 145,
-    "ok_contextual": 141,
+    "ruby": 148,
+    "regions": 148,
+    "ok": 148,
+    "ok_contextual": 144,
     "ok_attested": 4,
     "low_confidence": 0,
     "divergent": 0

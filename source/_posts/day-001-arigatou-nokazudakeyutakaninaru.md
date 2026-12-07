@@ -38,7 +38,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "FLAG", "text": "V
 
 お<ruby>金<rp>（</rp><rt>かね</rt><rp>）</rp></ruby>や<ruby>物<rp>（</rp><rt>もの</rt><rp>）</rp></ruby>がたくさんあっても、それだけで<ruby>幸<rp>（</rp><rt>しあわ</rt><rp>）</rp></ruby>せになれるわけではない。でも、「ありがとう」と<ruby>言<rp>（</rp><rt>い</rt><rp>）</rp></ruby>うたびに、<ruby>気持<rp>（</rp><rt>きも</rt><rp>）</rp></ruby>ちが<ruby>少<rp>（</rp><rt>すこ</rt><rp>）</rp></ruby>し<ruby>温<rp>（</rp><rt>あたた</rt><rp>）</rp></ruby>かくなる。「ありがとう」が<ruby>多<rp>（</rp><rt>おお</rt><rp>）</rp></ruby>かった<ruby>日<rp>（</rp><rt>ひ</rt><rp>）</rp></ruby>ほど、<ruby>豊<rp>（</rp><rt>ゆた</rt><rp>）</rp></ruby>かな<ruby>一日<rp>（</rp><rt>いちにち</rt><rp>）</rp></ruby>だった<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>がする。
 
-> <span lang="zh-Hant" data-translation>就算有很多錢和東西，也不見得光靠這些就能變得幸福。不過，每說一次「謝謝」，心情就會溫暖一些。說了越多「謝謝」的日子，好像就越是豐富的一天。</span>
+> <span lang="zh-Hant" data-translation>就算有很多錢和東西，也不見得光靠這些就能變得幸福。不過，每說一次「謝謝」，心情就會溫暖一些。一天裡說的「謝謝」越多，就越覺得那是充實的一天。</span>
 
 <ruby>夜<rp>（</rp><rt>よる</rt><rp>）</rp></ruby>、<ruby>母<rp>（</rp><rt>はは</rt><rp>）</rp></ruby>に<ruby>電話<rp>（</rp><rt>でんわ</rt><rp>）</rp></ruby>をした。<ruby>最後<rp>（</rp><rt>さいご</rt><rp>）</rp></ruby>に「ありがとう」と<ruby>言<rp>（</rp><rt>い</rt><rp>）</rp></ruby>ったら、「<ruby>急<rp>（</rp><rt>きゅう</rt><rp>）</rp></ruby>にどうしたの」と<ruby>笑<rp>（</rp><rt>わら</rt><rp>）</rp></ruby>われた。
 
@@ -48,7 +48,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "FLAG", "text": "V
 
 お<ruby>金<rp>（</rp><rt>かね</rt><rp>）</rp></ruby>や<ruby>物<rp>（</rp><rt>もの</rt><rp>）</rp></ruby>がたくさんあっても、それだけで<ruby>幸<rp>（</rp><rt>しあわ</rt><rp>）</rp></ruby>せになれるわけではない。でも、「ありがとう」と<ruby>言<rp>（</rp><rt>い</rt><rp>）</rp></ruby>うたびに、<ruby>気持<rp>（</rp><rt>きも</rt><rp>）</rp></ruby>ちが<ruby>少<rp>（</rp><rt>すこ</rt><rp>）</rp></ruby>し<ruby>温<rp>（</rp><rt>あたた</rt><rp>）</rp></ruby>かくなる。「ありがとう」が<ruby>多<rp>（</rp><rt>おお</rt><rp>）</rp></ruby>かった<ruby>日<rp>（</rp><rt>ひ</rt><rp>）</rp></ruby>ほど、<ruby>豊<rp>（</rp><rt>ゆた</rt><rp>）</rp></ruby>かな<ruby>一日<rp>（</rp><rt>いちにち</rt><rp>）</rp></ruby>だった<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>がする。
 
-> <span lang="zh-Hant" data-translation>就算有很多錢和東西，也不見得光靠這些就能變得幸福。不過，每說一次「謝謝」，心情就會溫暖一些。說了越多「謝謝」的日子，好像就越是豐富的一天。</span>
+> <span lang="zh-Hant" data-translation>就算有很多錢和東西，也不見得光靠這些就能變得幸福。不過，每說一次「謝謝」，心情就會溫暖一些。一天裡說的「謝謝」越多，就越覺得那是充實的一天。</span>
 
 ## 重點單字
 
@@ -60,7 +60,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "FLAG", "text": "V
 - 解釋：注意到、察覺到
 - 原句中的意思：說完「謝謝」之後，才察覺那是今天第一次說。
 - 核心意思：原本沒放在心上的事，忽然進入意識。
-- 常見搭配／句型框架：〜に<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づく／〜と<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づく／〜ことに<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づく
+- 常見搭配／句型框架：〜に<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づく／〜（だ）と<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づく（接子句）／〜ことに<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づく
 - 語感／語域：口語、書面都很常用；也常寫作「<ruby>気付<rp>（</rp><rt>きづ</rt><rp>）</rp></ruby>く」。
 - 自然例句：<ruby>家<rp>（</rp><rt>いえ</rt><rp>）</rp></ruby>を<ruby>出<rp>（</rp><rt>で</rt><rp>）</rp></ruby>てから、スマホを<ruby>忘<rp>（</rp><rt>わす</rt><rp>）</rp></ruby>れたことに<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づいた。<span lang="zh-Hant" data-translation>出門之後，才發現忘了帶手機。</span>
 - 造句模板：〜てから、〜ことに<ruby>気<rp>（</rp><rt>き</rt><rp>）</rp></ruby>づいた。
@@ -128,8 +128,8 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "FLAG", "text": "V
   - 帶有「每次都這樣」的感覺，常和回憶或心情一起使用。
 - **例句**
   - （カジュアル）この<ruby>歌<rp>（</rp><rt>うた</rt><rp>）</rp></ruby>を<ruby>聞<rp>（</rp><rt>き</rt><rp>）</rp></ruby>くたびに、<ruby>高校<rp>（</rp><rt>こうこう</rt><rp>）</rp></ruby>のころを<ruby>思い出<rp>（</rp><rt>おもいだ</rt><rp>）</rp></ruby>すんだ。<span lang="zh-Hant" data-translation>每次聽到這首歌，我都會想起高中時期。</span>
-  - （丁寧）<ruby>祖母<rp>（</rp><rt>そぼ</rt><rp>）</rp></ruby>の<ruby>家<rp>（</rp><rt>いえ</rt><rp>）</rp></ruby>に<ruby>行<rp>（</rp><rt>い</rt><rp>）</rp></ruby>くたびに、たくさん<ruby>料理<rp>（</rp><rt>りょうり</rt><rp>）</rp></ruby>を<ruby>作<rp>（</rp><rt>つく</rt><rp>）</rp></ruby>ってくれます。<span lang="zh-Hant" data-translation>每次去奶奶家，她都會為我做很多菜。</span>
-  - （ビジネス）お<ruby>客様<rp>（</rp><rt>きゃくさま</rt><rp>）</rp></ruby>と<ruby>話<rp>（</rp><rt>はな</rt><rp>）</rp></ruby>すたびに、<ruby>新<rp>（</rp><rt>あたら</rt><rp>）</rp></ruby>しい<ruby>意見<rp>（</rp><rt>いけん</rt><rp>）</rp></ruby>をいただいています。<span lang="zh-Hant" data-translation>每次和客戶交談，都能得到新的意見。</span>
+  - （丁寧）<ruby>祖母<rp>（</rp><rt>そぼ</rt><rp>）</rp></ruby>の<ruby>家<rp>（</rp><rt>いえ</rt><rp>）</rp></ruby>に<ruby>行<rp>（</rp><rt>い</rt><rp>）</rp></ruby>くたびに、たくさん<ruby>料理<rp>（</rp><rt>りょうり</rt><rp>）</rp></ruby>を<ruby>作<rp>（</rp><rt>つく</rt><rp>）</rp></ruby>ってくれます。<span lang="zh-Hant" data-translation>每次去阿嬤家，她都會為我做很多菜。</span>
+  - （ビジネス）お<ruby>客様<rp>（</rp><rt>きゃくさま</rt><rp>）</rp></ruby>と<ruby>話<rp>（</rp><rt>はな</rt><rp>）</rp></ruby>すたびに、<ruby>貴重<rp>（</rp><rt>きちょう</rt><rp>）</rp></ruby>なご<ruby>意見<rp>（</rp><rt>いけん</rt><rp>）</rp></ruby>をいただいています。<span lang="zh-Hant" data-translation>每次和客戶交談，都能收到寶貴的意見。</span>
 - **相似／易混淆文法**
   - 與「〜とき」相比：「〜とき」可以只指某一次的時間點；「〜たびに」著重於「每一次」反覆發生的情況。對比例句：この<ruby>歌<rp>（</rp><rt>うた</rt><rp>）</rp></ruby>を<ruby>初<rp>（</rp><rt>はじ</rt><rp>）</rp></ruby>めて<ruby>聞<rp>（</rp><rt>き</rt><rp>）</rp></ruby>いたとき、<ruby>泣<rp>（</rp><rt>な</rt><rp>）</rp></ruby>いてしまった。<span lang="zh-Hant" data-translation>第一次聽到這首歌的時候，我哭了。</span>
 
@@ -138,13 +138,14 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "FLAG", "text": "V
 - **接續形式**
   - 動詞・い形容詞普通形＋わけではない
   - な形容詞＋な＋わけではない
-  - 名詞＋という／の＋わけではない
+  - 名詞＋という／である＋わけではない
 - **元素分解**
   - わけ：理由、道理、當然的結論
   - ではない：否定
-  - 合起來表示「並不是說〜」「不見得〜」
+  - 合起來表示「並不是說〜」「並不代表〜」
 - **用法說明**
-  - 原句「それだけで<ruby>幸<rp>（</rp><rt>しあわ</rt><rp>）</rp></ruby>せになれるわけではない」表示有錢、有東西，並不代表光靠這些就能幸福，屬於部分否定。
+  - 原句「それだけで<ruby>幸<rp>（</rp><rt>しあわ</rt><rp>）</rp></ruby>せになれるわけではない」表示有錢、有東西，並不代表光靠這些就能幸福。
+  - 核心是否定「從前面推得出的結論」或修正對方的誤解：「<ruby>反対<rp>（</rp><rt>はんたい</rt><rp>）</rp></ruby>しているわけではない」否定的是「正在反對」這個理解；「<ruby>毎日<rp>（</rp><rt>まいにち</rt><rp>）</rp></ruby><ruby>料理<rp>（</rp><rt>りょうり</rt><rp>）</rp></ruby>をするわけではない」否定的是「每天都做」，才是部分否定。
 - **母語者語感**
   - 語氣比直接否定柔和，常用來修正對方可能產生的誤解，或避免把話說死。
   - 口語中常說成「〜わけじゃない」，後面也常接「けど」補充真正的想法。
@@ -153,6 +154,6 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "FLAG", "text": "V
   - （丁寧）<ruby>毎日<rp>（</rp><rt>まいにち</rt><rp>）</rp></ruby><ruby>料理<rp>（</rp><rt>りょうり</rt><rp>）</rp></ruby>をするわけではありませんが、<ruby>週末<rp>（</rp><rt>しゅうまつ</rt><rp>）</rp></ruby>はよく<ruby>作<rp>（</rp><rt>つく</rt><rp>）</rp></ruby>ります。<span lang="zh-Hant" data-translation>雖然不是每天都做飯，但週末常常會下廚。</span>
   - （ビジネス）この<ruby>案<rp>（</rp><rt>あん</rt><rp>）</rp></ruby>に<ruby>反対<rp>（</rp><rt>はんたい</rt><rp>）</rp></ruby>しているわけではありません。もう<ruby>少<rp>（</rp><rt>すこ</rt><rp>）</rp></ruby>し<ruby>考<rp>（</rp><rt>かんが</rt><rp>）</rp></ruby>えたいだけです。<span lang="zh-Hant" data-translation>我並不是反對這個方案，只是想再多考慮一下。</span>
 - **相似／易混淆文法**
-  - 與「〜わけがない」相比：「〜わけではない」是部分否定，意思是「並非〜」；「〜わけがない」是強烈否定，表示「不可能〜」。對比例句：あの<ruby>人<rp>（</rp><rt>ひと</rt><rp>）</rp></ruby>が<ruby>約束<rp>（</rp><rt>やくそく</rt><rp>）</rp></ruby>を<ruby>忘<rp>（</rp><rt>わす</rt><rp>）</rp></ruby>れるわけがない。<span lang="zh-Hant" data-translation>那個人不可能忘記約定。</span>
+  - 與「〜わけがない」相比：「〜わけではない」是否定某種推論或理解，意思是「並非〜」，語氣保留；「〜わけがない」是強烈否定，表示「不可能〜」。對比例句：あの<ruby>人<rp>（</rp><rt>ひと</rt><rp>）</rp></ruby>が<ruby>約束<rp>（</rp><rt>やくそく</rt><rp>）</rp></ruby>を<ruby>忘<rp>（</rp><rt>わす</rt><rp>）</rp></ruby>れるわけがない。<span lang="zh-Hant" data-translation>那個人不可能忘記約定。</span>
 
 辭書資料參考 JMdict，© Electronic Dictionary Research and Development Group（EDRDG），依 CC BY-SA 4.0 授權使用。
