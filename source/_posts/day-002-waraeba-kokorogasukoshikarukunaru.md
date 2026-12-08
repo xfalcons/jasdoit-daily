@@ -42,13 +42,13 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "PASS", "text": "V
 
 <ruby>問題<rp>（</rp><rt>もんだい</rt><rp>）</rp></ruby>は<ruby>何<rp>（</rp><rt>なに</rt><rp>）</rp></ruby>も<ruby>変<rp>（</rp><rt>か</rt><rp>）</rp></ruby>わっていない。でも、<ruby>笑<rp>（</rp><rt>わら</rt><rp>）</rp></ruby>ったあとは、<ruby>心<rp>（</rp><rt>こころ</rt><rp>）</rp></ruby>がさっきより<ruby>少<rp>（</rp><rt>すこ</rt><rp>）</rp></ruby>し<ruby>軽<rp>（</rp><rt>かる</rt><rp>）</rp></ruby>くなっていた。「<ruby>明日<rp>（</rp><rt>あした</rt><rp>）</rp></ruby>、もう<ruby>一度<rp>（</rp><rt>いちど</rt><rp>）</rp></ruby>ちゃんと<ruby>確認<rp>（</rp><rt>かくにん</rt><rp>）</rp></ruby>しよう」。そう<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>えたのは、あの<ruby>猫<rp>（</rp><rt>ねこ</rt><rp>）</rp></ruby>のおかげかもしれない。
 
-> <span lang="zh-Hant" data-translation>問題一點也沒有改變。不過笑過之後，心情比剛才輕鬆了一些。「明天再好好確認一次吧。」能這樣想，或許要歸功於那隻貓。</span>
+> <span lang="zh-Hant" data-translation>問題本身並沒有因此解決。不過笑過之後，心情比剛才輕鬆了一些。「明天再好好確認一次吧。」能這樣想，或許要歸功於那隻貓。</span>
 
 ## 背誦段
 
-でも、<ruby>笑<rp>（</rp><rt>わら</rt><rp>）</rp></ruby>ったあとは、<ruby>心<rp>（</rp><rt>こころ</rt><rp>）</rp></ruby>がさっきより<ruby>少<rp>（</rp><rt>すこ</rt><rp>）</rp></ruby>し<ruby>軽<rp>（</rp><rt>かる</rt><rp>）</rp></ruby>くなっていた。「<ruby>明日<rp>（</rp><rt>あした</rt><rp>）</rp></ruby>、もう<ruby>一度<rp>（</rp><rt>いちど</rt><rp>）</rp></ruby>ちゃんと<ruby>確認<rp>（</rp><rt>かくにん</rt><rp>）</rp></ruby>しよう」。そう<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>えたのは、あの<ruby>猫<rp>（</rp><rt>ねこ</rt><rp>）</rp></ruby>のおかげかもしれない。
+そのとき、<ruby>妹<rp>（</rp><rt>いもうと</rt><rp>）</rp></ruby>から<ruby>動画<rp>（</rp><rt>どうが</rt><rp>）</rp></ruby>が<ruby>送<rp>（</rp><rt>おく</rt><rp>）</rp></ruby>られてきた。<ruby>猫<rp>（</rp><rt>ねこ</rt><rp>）</rp></ruby>が<ruby>箱<rp>（</rp><rt>はこ</rt><rp>）</rp></ruby>に<ruby>入<rp>（</rp><rt>はい</rt><rp>）</rp></ruby>ろうとして、<ruby>何度<rp>（</rp><rt>なんど</rt><rp>）</rp></ruby>も<ruby>失敗<rp>（</rp><rt>しっぱい</rt><rp>）</rp></ruby>している。<ruby>最後<rp>（</rp><rt>さいご</rt><rp>）</rp></ruby>は<ruby>箱<rp>（</rp><rt>はこ</rt><rp>）</rp></ruby>ごとひっくり<ruby>返<rp>（</rp><rt>かえ</rt><rp>）</rp></ruby>った。<ruby>見<rp>（</rp><rt>み</rt><rp>）</rp></ruby>ているうちに、<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず<ruby>声<rp>（</rp><rt>こえ</rt><rp>）</rp></ruby>を<ruby>出<rp>（</rp><rt>だ</rt><rp>）</rp></ruby>して<ruby>笑<rp>（</rp><rt>わら</rt><rp>）</rp></ruby>ってしまった。
 
-> <span lang="zh-Hant" data-translation>不過笑過之後，心情比剛才輕鬆了一些。「明天再好好確認一次吧。」能這樣想，或許要歸功於那隻貓。</span>
+> <span lang="zh-Hant" data-translation>就在這時，妹妹傳來一段影片。影片裡的貓想鑽進箱子，卻一次又一次失敗。最後連貓帶箱整個翻了過去。看著看著，我忍不住笑出聲來。</span>
 
 ## 重點單字
 
@@ -62,7 +62,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "PASS", "text": "V
 - 核心意思：把應該做對的事做成錯的，或把 A 當成 B。
 - 常見搭配／句型框架：〜を<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>える／AとBを<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>える／<ruby>道<rp>（</rp><rt>みち</rt><rp>）</rp></ruby>を<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>える
 - 語感／語域：日常口語與工作場合都很常用，語氣中性。
-- 自然例句：<ruby>電車<rp>（</rp><rt>でんしゃ</rt><rp>）</rp></ruby>を<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>えて、<ruby>約束<rp>（</rp><rt>やくそく</rt><rp>）</rp></ruby>に<ruby>遅<rp>（</rp><rt>おく</rt><rp>）</rp></ruby>れてしまった。<span lang="zh-Hant" data-translation>我搭錯電車，結果約會遲到了。</span>
+- 自然例句：<ruby>電車<rp>（</rp><rt>でんしゃ</rt><rp>）</rp></ruby>を<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>えて、<ruby>約束<rp>（</rp><rt>やくそく</rt><rp>）</rp></ruby>の<ruby>時間<rp>（</rp><rt>じかん</rt><rp>）</rp></ruby>に<ruby>遅<rp>（</rp><rt>おく</rt><rp>）</rp></ruby>れてしまった。<span lang="zh-Hant" data-translation>我搭錯電車，結果比約好的時間晚到了。</span>
 - 造句模板：〜を<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>えて、〜てしまった。
 - 易混淆比較：「<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>える」是他動詞，常用「〜を<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>える」，著重於「人把某事弄錯」；「<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>う」多用「〜が<ruby>間違<rp>（</rp><rt>まちが</rt><rp>）</rp></ruby>っている」，描述內容本身是錯的。
 - 回想題：「搞錯電話號碼」可說成「<ruby>電話番号<rp>（</rp><rt>でんわばんごう</rt><rp>）</rp></ruby>を＿＿」。
@@ -88,7 +88,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "PASS", "text": "V
 - 核心意思：沒有經過思考，身體或嘴巴先做出反應。
 - 常見搭配／句型框架：<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず<ruby>笑<rp>（</rp><rt>わら</rt><rp>）</rp></ruby>う／<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず<ruby>声<rp>（</rp><rt>こえ</rt><rp>）</rp></ruby>が<ruby>出<rp>（</rp><rt>で</rt><rp>）</rp></ruby>る／<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず〜てしまう
 - 語感／語域：口語、書面都常用，後面常接「〜てしまった」。
-- 自然例句：あまりにおいしくて、<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず「うまい！」と<ruby>言<rp>（</rp><rt>い</rt><rp>）</rp></ruby>ってしまった。<span lang="zh-Hant" data-translation>實在太好吃了，我忍不住脫口說出「好吃！」。</span>
+- 自然例句：あまりにもおいしくて、<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず「うまい！」と<ruby>言<rp>（</rp><rt>い</rt><rp>）</rp></ruby>ってしまった。<span lang="zh-Hant" data-translation>實在太好吃了，我忍不住脫口說出「好吃！」。</span>
 - 造句模板：〜て、<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず〜てしまった。
 - 易混淆比較：「つい」多用在明知不該做卻還是做了的習慣性行為，例如「ついお<ruby>菓子<rp>（</rp><rt>かし</rt><rp>）</rp></ruby>を<ruby>食<rp>（</rp><rt>た</rt><rp>）</rp></ruby>べてしまう」；「<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>わず」著重於當下瞬間、反射性的反應。
 - 回想題：「忍不住哭了出來」可說成「＿＿<ruby>泣<rp>（</rp><rt>な</rt><rp>）</rp></ruby>いてしまった」。
@@ -124,7 +124,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "PASS", "text": "V
   - 「〜ようとしたら／〜ようとしたとき」常表示正要做某事的那一刻，發生了別的事。
 - **例句**
   - （カジュアル）<ruby>寝<rp>（</rp><rt>ね</rt><rp>）</rp></ruby>ようとしたら、<ruby>電話<rp>（</rp><rt>でんわ</rt><rp>）</rp></ruby>が<ruby>鳴<rp>（</rp><rt>な</rt><rp>）</rp></ruby>ったんだ。<span lang="zh-Hant" data-translation>正要睡覺的時候，電話響了。</span>
-  - （丁寧）<ruby>名前<rp>（</rp><rt>なまえ</rt><rp>）</rp></ruby>を<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>い<ruby>出<rp>（</rp><rt>だ</rt><rp>）</rp></ruby>そうとしましたが、どうしても<ruby>出<rp>（</rp><rt>で</rt><rp>）</rp></ruby>てきませんでした。<span lang="zh-Hant" data-translation>我試著想起名字，卻怎麼也想不起來。</span>
+  - （丁寧）<ruby>名前<rp>（</rp><rt>なまえ</rt><rp>）</rp></ruby>を<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>い<ruby>出<rp>（</rp><rt>だ</rt><rp>）</rp></ruby>そうとしましたが、どうしても<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>い<ruby>出<rp>（</rp><rt>だ</rt><rp>）</rp></ruby>せませんでした。<span lang="zh-Hant" data-translation>我試著想起名字，卻怎麼也想不起來。</span>
   - （ビジネス）<ruby>会議室<rp>（</rp><rt>かいぎしつ</rt><rp>）</rp></ruby>を<ruby>予約<rp>（</rp><rt>よやく</rt><rp>）</rp></ruby>しようとしましたが、もう<ruby>空<rp>（</rp><rt>あ</rt><rp>）</rp></ruby>いていませんでした。<span lang="zh-Hant" data-translation>我本來想預約會議室，但已經沒有空的了。</span>
 - **相似／易混淆文法**
   - 與「〜てみる」相比：「〜ようとする」著重於想做、正在努力，常暗示還沒做成；「〜てみる」是實際試著做做看，看看結果如何。對比例句：<ruby>新<rp>（</rp><rt>あたら</rt><rp>）</rp></ruby>しいパン<ruby>屋<rp>（</rp><rt>や</rt><rp>）</rp></ruby>のパンを<ruby>食<rp>（</rp><rt>た</rt><rp>）</rp></ruby>べてみた。<span lang="zh-Hant" data-translation>我試吃了新開麵包店的麵包。</span>
@@ -133,6 +133,7 @@ verifier_reports: [{"model": "openai/gpt-6.1-sol", "verdict": "PASS", "text": "V
 
 - **接續形式**
   - 動詞ている形＋うちに
+  - 動詞辭書形＋うちに（多為持續性動作，如「<ruby>読<rp>（</rp><rt>よ</rt><rp>）</rp></ruby>む」「<ruby>歩<rp>（</rp><rt>ある</rt><rp>）</rp></ruby>く」，與ている形語感相近）
   - 動詞ない形＋うちに
   - い形容詞＋うちに／な形容詞＋な＋うちに／名詞＋の＋うちに
 - **元素分解**

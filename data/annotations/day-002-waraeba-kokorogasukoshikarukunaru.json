@@ -3,7 +3,7 @@
   "schema": 1,
   "post": "day-002-waraeba-kokorogasukoshikarukunaru",
   "day": 2,
-  "post_sha256": "c36dd08afe9ca89b1cbcf640219632a6027b1daec83427ff2951ed9bb7114a7d",
+  "post_sha256": "e60f51c6f79da16d7c92c5d486291443d8c0c39018dcbce40523257bdbd32aaf",
   "sources": {
     "python": "3.13.7",
     "fugashi": "1.5.2",
@@ -13,11 +13,11 @@
     "pykakasi": "2.3.0"
   },
   "counts": {
-    "ruby": 143,
-    "regions": 142,
-    "ok": 142,
-    "ok_contextual": 134,
-    "ok_attested": 8,
+    "ruby": 154,
+    "regions": 152,
+    "ok": 152,
+    "ok_contextual": 143,
+    "ok_attested": 9,
     "low_confidence": 0,
     "divergent": 0
   },
