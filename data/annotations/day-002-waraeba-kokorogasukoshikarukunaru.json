@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-002-waraeba-kokorogasukoshikarukunaru",
+  "day": 2,
+  "post_sha256": "c36dd08afe9ca89b1cbcf640219632a6027b1daec83427ff2951ed9bb7114a7d",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 143,
+    "regions": 142,
+    "ok": 142,
+    "ok_contextual": 134,
+    "ok_attested": 8,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
