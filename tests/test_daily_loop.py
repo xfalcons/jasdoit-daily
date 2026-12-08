@@ -1468,6 +1468,14 @@ class LivePublishTest(unittest.TestCase):
             self.assertEqual(loop.reasons, ["local_model_in_live"])
             self.assertEqual(runners.calls, [])
 
+    def test_live_run_refuses_local_agent_cli_model(self):
+        runners = FakeRunners()
+        with gh_on_path(GhStub(Path(self.tmp.name))):
+            code, loop, transcript = run_live(self.repo, runners, env={"GEN_MODEL": "claude-cli/opus"})
+            self.assertEqual(code, 2)
+            self.assertEqual(loop.reasons, ["local_model_in_live"])
+            self.assertEqual(runners.calls, [])
+
     def test_live_run_refuses_fake_stage_metadata(self):
         runners = FakeRunners()
         original_generate = runners.generate

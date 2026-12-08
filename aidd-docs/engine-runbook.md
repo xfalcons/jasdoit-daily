@@ -80,16 +80,19 @@ fake path 用絕對路徑：stage tools 的 cwd 是 temp sandbox，相對路徑�
 
 檢查：transcript 依序出現 select→generate→annotate→gate→verify→tts→finalize；TTS 印出 `key audio/day-0NN.mp3` 與 public URL 但 `upload skipped (dry-run)`；結尾 `DISARMED` banner；`git status` 乾淨；exit 0。真模型 dry-run（不設 fake env、`.env` 有 key）同理，只差在會打 OpenRouter。
 
-### 5.1 本地 loop（本地模型，不花 OpenRouter 費用）
+### 5.1 本地 loop（用本機 agent CLI，不打 LLM API）
 
-整條 loop（select→generate→annotate→revise→gate→verify→tts→finalize）改打本機的 OpenAI-compatible server。只做 dry-run，不 commit、不 push、不上傳。TTS 仍走 edge-tts，需要網路。
+整條 loop（select→generate→annotate→revise→gate→verify→tts→finalize）的模型呼叫，改由本機已登入的 `claude`、`codex`、`opencode` CLI 執行，走各自的訂閱額度，不需要 `OPENROUTER_API_KEY`。只做 dry-run，不 commit、不 push、不上傳。TTS 仍走 edge-tts，需要網路。
 
-一次性準備（模型名稱要帶 vendor 前綴，否則 verifier 會因 `verifier_vendor` 被跳過）：
+Model slug 格式是 `<agent>-cli/<model>`。`<agent>-cli` 也當 vendor 用，所以生成跟每個審校要用不同的 agent：
 
-```
-ollama cp qwen3:30b-a3b qwen/qwen3:30b-a3b
-ollama cp gpt-oss:20b openai/gpt-oss:20b
-```
+| slug 範例 | 實際執行 |
+|---|---|
+| `claude-cli/sonnet` | `claude -p --model sonnet --tools ""` |
+| `codex-cli/default` | `codex exec -s read-only`（`default` 表示用 codex 設定檔的模型；也可寫 `codex-cli/<model>`） |
+| `opencode-cli/zai-coding-plan/glm-5.3@low` | `opencode run --pure -m zai-coding-plan/glm-5.3 --variant low`（`@variant` 可省略） |
+
+每次呼叫都在一個空的暫存目錄執行，避免 agent 讀到 repo 的 `CLAUDE.md`／`AGENTS.md`。
 
 執行（日期省略＝台北今天；跑完印出 sandbox 路徑，裡面有 post、annotation、`tts-out/day-NNN.mp3`）：
 
@@ -97,16 +100,18 @@ ollama cp gpt-oss:20b openai/gpt-oss:20b
 tools/local-loop.sh 2026-12-07
 ```
 
-- 換模型：`LOCAL_GEN_MODEL`、`LOCAL_VERIFY_MODEL`；換 server：`LLM_API_URL`（例如 LM Studio 的 `http://127.0.0.1:1234/v1/chat/completions`）。
-- 本地模型的輸出品質低於線上模型，判 FLAG／FAIL 很正常。這條路用來驗管線與格式，不用來評估內容品質。2026-12-06 實測：qwen3 30B 生成整篇只標 12 個 ruby、讀音修訂改到正文而 `revision_violation`；gpt-oss 20B 審校把正確的「豊(ゆた)かさ」誤判為 FAIL。
-- 要零成本跑到 finalize（含 TTS），用重播模式：拿一份付費生成過的草稿（`--keep-sandbox` 留下的 `draft-raw.md`）當生成結果，審校用 fixture：
+- 預設：生成 `claude-cli/opus`，審校 `codex-cli/default` ＋ `opencode-cli/zai-coding-plan/glm-5.3@low`。
+- GLM 只放審校：不加 `@low` 會把 32k output 全花在 reasoning，正文是空的；加了 `@low` 能生成，但讀音修訂要整篇重寫，仍會 `reason=length`（2026-12-07 實測）。`@minimal` 不生效。引擎遇到 `length` 會當 transport error。
+- 換模型：`LOCAL_GEN_MODEL`、`LOCAL_VERIFY_MODEL`、`LOCAL_VERIFY_MODEL2`。
+- 一般 OpenRouter slug 照舊可用；`LLM_API_URL` 仍可把 HTTP 呼叫導向本機 OpenAI-compatible server（例如 Ollama）。
+- live run 只要任一模型是 `*-cli/…` 或設了 `LLM_API_URL`，就會以 `local_model_in_live` FAIL。CI 上沒有這些 CLI。
+- 要零成本跑到 finalize（含 TTS）又不想等模型，用重播模式：拿一份生成過的草稿（`--keep-sandbox` 留下的 `draft-raw.md`）當生成結果，審校用 fixture：
 
 ```
 GEN_FAKE_PATH=/abs/path/draft-raw.md \
 VERIFY_FAKE_PATH=$PWD/tests/fixtures/verify-pass.txt \
 tools/local-loop.sh 2026-12-07
 ```
-- live run 只要設了 `LLM_API_URL`，就會在 select 以 `local_model_in_live` FAIL。
 
 ## 6. Arming（`ENGINE_LIVE`）與第一天 live
 

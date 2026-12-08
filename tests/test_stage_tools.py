@@ -201,6 +201,46 @@ class FakeModeTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 4)
 
 
+CLI_STUBS = {
+    "claude": 'cat >/dev/null; echo "VERDICT: PASS"',
+    "codex": 'cat >/dev/null; while [ "$1" != "-o" ]; do shift; done; echo "VERDICT: PASS" > "$2"',
+    "opencode": 'cat >/dev/null; echo \'{"type":"step_start"}\'; echo \'{"type":"text","part":{"text":"VERDICT: PASS"}}\'',
+}
+
+
+class CliAgentTest(unittest.TestCase):
+    def run_with_stub(self, agent, body, model):
+        post = str(FIXTURES / "day-019-chiisana-shouri-wo-iwau.md")
+        with tempfile.TemporaryDirectory() as bindir:
+            stub = Path(bindir) / agent
+            stub.write_text("#!/bin/sh\n" + body + "\n")
+            stub.chmod(0o755)
+            return run_tool("verify-post.py", ["--model", model, post],
+                            {"PATH": f"{bindir}:{os.environ['PATH']}"})
+
+    def test_each_agent_cli_answers_without_an_api_key(self):
+        for agent, model in (("claude", "claude-cli/sonnet"), ("codex", "codex-cli/default"),
+                             ("opencode", "opencode-cli/zai-coding-plan/glm-5.3")):
+            with self.subTest(agent=agent):
+                proc = self.run_with_stub(agent, CLI_STUBS[agent], model)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                meta = [ln for ln in proc.stdout.splitlines() if ln.startswith("META ")][-1]
+                self.assertEqual(json.loads(meta[5:])["model"], model)
+
+    def test_opencode_output_limit_is_transport_error(self):
+        proc = self.run_with_stub(
+            "opencode", 'cat >/dev/null; echo \'{"type":"text","part":{"text":"---"}}\'; '
+            'echo \'{"type":"step_finish","part":{"reason":"length"}}\'',
+            "opencode-cli/zai-coding-plan/glm-5.3@low")
+        self.assertEqual(proc.returncode, 4)
+        self.assertIn("output limit", proc.stderr)
+
+    def test_failing_agent_cli_is_transport_error(self):
+        proc = self.run_with_stub("claude", 'echo "not logged in" >&2; exit 1', "claude-cli/sonnet")
+        self.assertEqual(proc.returncode, 4)
+        self.assertIn("not logged in", proc.stderr)
+
+
 class RevisionModeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

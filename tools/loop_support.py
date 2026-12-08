@@ -14,7 +14,9 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -70,6 +72,85 @@ def chat_endpoint(env) -> tuple[str, int]:
     local model generates far slower, so it gets most of the 1200 s stage budget."""
     url = (env.get("LLM_API_URL") or "").strip()
     return (url, 1100) if url else (OPENROUTER_URL, 240)
+
+
+CLI_SYSTEM = "You are a plain text-completion backend. Use no tools. Output only what the prompt asks for."
+
+
+def _claude_argv(model, out):
+    return ["claude", "-p", "--model", model, "--tools", "", "--setting-sources", "",
+            "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
+            "--system-prompt", CLI_SYSTEM]
+
+
+def _codex_argv(model, out):
+    argv = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only", "-o", str(out)]
+    return argv + ([] if model == "default" else ["-m", model]) + ["-"]
+
+
+def _opencode_argv(model, out):
+    model, _, variant = model.partition("@")
+    return ["opencode", "run", "--pure", "-m", model, "--format", "json"] + (
+        ["--variant", variant] if variant else [])
+
+
+def _opencode_text(stdout: str) -> str:
+    parts = []
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        part = event.get("part") or {}
+        if event.get("type") == "step_finish" and part.get("reason") == "length":
+            raise ValueError("opencode-cli hit the output limit; try a lower @variant")
+        if event.get("type") == "text":
+            parts.append(part.get("text") or "")
+    return "".join(parts)
+
+
+# Model slugs "<agent>-cli/<model>" run through a locally signed-in agent CLI
+# instead of an HTTP API, prompt on stdin: (argv builder, answer reader).
+CLI_AGENTS = {
+    "claude-cli": (_claude_argv, lambda stdout, out: stdout),
+    "codex-cli": (_codex_argv,
+                  lambda stdout, out: out.read_text(encoding="utf-8") if out.exists() else ""),
+    "opencode-cli": (_opencode_argv, lambda stdout, out: _opencode_text(stdout)),
+}
+
+
+def cli_agent(model_slug: str) -> str | None:
+    vendor = vendor_of(model_slug or "")
+    return vendor if vendor in CLI_AGENTS else None
+
+
+def cli_complete(model_slug: str, prompt: str, timeout: int = 1100) -> str:
+    """Run one prompt through a local agent CLI from an empty directory, so no
+    repo instructions leak into the call. Failures raise OSError or ValueError,
+    the same controlled transport errors as the HTTP path."""
+    agent = cli_agent(model_slug)
+    build, read = CLI_AGENTS[agent]
+    model = model_slug.split("/", 1)[1]
+    with tempfile.TemporaryDirectory(prefix="loop-cli-") as cwd:
+        out = Path(cwd) / "answer.txt"
+        try:
+            proc = subprocess.run(build(model, out), input=prompt, cwd=cwd,
+                                  capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            raise OSError(f"{agent} timed out after {timeout}s") from exc
+        if proc.returncode != 0:
+            raise OSError(f"{agent} exited {proc.returncode}: {proc.stderr.strip()[-400:]}")
+        content = read(proc.stdout, out)
+    content = THINK_BLOCK_RE.sub("", content)
+    if not content.strip():
+        raise ValueError(f"{agent} returned no answer")
+    return content
+
+
+def model_label(model_slug: str) -> str:
+    return model_slug if cli_agent(model_slug) else f"{model_slug}@openrouter"
 
 
 def completion_content(payload: object) -> str:
