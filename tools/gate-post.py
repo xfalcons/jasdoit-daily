@@ -82,6 +82,7 @@ CHECKS = {
     "ruby.coverage": HARD,
     "translations.paragraphs": HARD,
     "recitation.excerpt": HARD,
+    "recitation.grammar": SOFT,
     "vocabulary.cards": HARD,
     "grammar.point": HARD,
     "writing.sunday": HARD,
@@ -559,6 +560,54 @@ def recitation_result(japanese, recitation):
 
 
 # --- counting and ruby -------------------------------------------------------
+
+
+GRAMMAR_QUOTE_MIN = 6
+
+
+def corner_quotes(text: str) -> list:
+    """Top-level 「…」 spans of text, nested quotes kept inside their parent."""
+    quotes, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch == "「":
+            if depth == 0:
+                start = i + 1
+            depth += 1
+        elif ch == "」" and depth:
+            depth -= 1
+            if depth == 0:
+                quotes.append(text[start:i])
+    return quotes
+
+
+def spoken_key(text: str) -> str:
+    return re.sub(r"[\s。]", "", ruby_to_reading(text))
+
+
+def recitation_grammar_result(japanese, recitation, points):
+    """Each grammar point's 用法說明 quotes its sentence from the 日文文章, and the
+    背誦段 contains at least one of those sentences, so the passage a learner
+    memorises drills the day's grammar. Compared in reading space."""
+    article = spoken_key("".join(sl.text for kind, _, block in split_blocks(japanese.lines)
+                                 if kind == "prose" for sl in block))
+    excerpt = spoken_key("".join(sl.text for kind, _, block in split_blocks(recitation.lines)
+                                 if kind == "prose" for sl in block))
+    evidence, anchored = [], []
+    for no, title, point_lines in points:
+        usage = list_fields(point_lines).get("用法說明")
+        text = "".join(sl.text for sl in usage[1]) if usage else ""
+        keys = [k for k in map(spoken_key, corner_quotes(text))
+                if len(k) >= GRAMMAR_QUOTE_MIN and k in article]
+        if not keys:
+            evidence.append(ev("observation",
+                               f"L{no}: 用法說明 quotes no sentence of the 日文文章 for {ruby_to_reading(title)}",
+                               line=no))
+        anchored.append((title, keys))
+    if not evidence and not any(k in excerpt for _, keys in anchored for k in keys):
+        evidence.append(ev("observation",
+                           "背誦段 contains none of the grammar points' quoted sentences",
+                           grammar=[ruby_to_reading(t) for t, _ in anchored]))
+    return issue("recitation.grammar", *evidence) if evidence else satisfied("recitation.grammar")
 
 
 def canonical_count(section_lines: Sequence) -> int:
@@ -1117,6 +1166,11 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
         results["grammar.point"] = (
             issue("grammar.point", *grammar_evidence) if grammar_evidence else satisfied("grammar.point")
         )
+        if japanese is not None and len(recitations) == 1:
+            results["recitation.grammar"] = recitation_grammar_result(japanese, recitations[0], points)
+
+    if "recitation.grammar" not in results:
+        results["recitation.grammar"] = blocked("recitation.grammar", "sections.required")
 
     writing = by_kind.get("writing", [])
     expected_date = anchor + timedelta(days=post.day - 1)

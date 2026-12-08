@@ -6,6 +6,7 @@ Run from the repository root: python3 -m unittest tests.test_gate_post
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -398,6 +399,39 @@ class VocabularyGrammarFormatTest(unittest.TestCase):
         self.assertIn("相似／易混淆文法 needs a Japanese example", self.details(checks["grammar.point"]))
 
 
+class RecitationGrammarTest(unittest.TestCase):
+    FIXTURE = ROOT / "tests" / "fixtures" / "day-019-chiisana-shouri-wo-iwau.md"
+
+    def check(self, mutate=lambda text: text):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / self.FIXTURE.name
+            path.write_text(mutate(self.FIXTURE.read_text(encoding="utf-8")), encoding="utf-8")
+            post = gate.load_post(path)
+        sections, _, _ = gate.detect_sections(post.lines, offset=post.body_start)
+        by_kind = {s.kind: s for s in sections}
+        points = gate.vocabulary_cards(by_kind["grammar"].lines)
+        return gate.recitation_grammar_result(by_kind["japanese"], by_kind["recitation"], points)
+
+    def test_recitation_with_a_grammar_sentence_passes(self):
+        self.assertEqual(self.check()["state"], "satisfied")
+
+    def test_recitation_without_any_grammar_sentence_fails(self):
+        def mutate(text):
+            return text.replace("んでくれる<ruby>人<rp>（</rp><rt>ひと</rt><rp>）</rp></ruby>たち」表示別人",
+                                "んでくれているかもしれません」表示別人")
+        result = self.check(mutate)
+        self.assertEqual(result["state"], "issue")
+        self.assertIn("背誦段 contains none", result["evidence"][0]["detail"])
+
+    def test_usage_quote_missing_from_article_fails(self):
+        result = self.check(lambda text: text.replace("かもしれません」表示", "かもしれない」表示"))
+        self.assertEqual(result["state"], "issue")
+        self.assertIn("quotes no sentence", result["evidence"][0]["detail"])
+
+    def test_nested_corner_quotes_stay_in_their_parent(self):
+        self.assertEqual(gate.corner_quotes("原句「「ありがとう」と言う」表示"), ["「ありがとう」と言う"])
+
+
 class LengthMaximumToleranceTest(unittest.TestCase):
     FIXTURE = ROOT / "tests" / "fixtures" / "day-019-chiisana-shouri-wo-iwau.md"
     ANCHOR = gate.date(2026, 11, 4)
@@ -413,6 +447,7 @@ class LengthMaximumToleranceTest(unittest.TestCase):
         for i, n in zip(prose, parts):
             lines[i] = "あ" * n
         lines[end + 2] = "あ" * 80  # keep the recitation a verbatim excerpt
+        lines = [re.sub(r"本文「.*?」表示", "本文「" + "あ" * 6 + "」表示", l) for l in lines]
         with tempfile.TemporaryDirectory() as tmp:
             post_path = Path(tmp) / self.FIXTURE.name
             raw = "\n".join(lines).encode("utf-8")
