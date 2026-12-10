@@ -389,7 +389,7 @@ def compose_post(row: loop_support.ThemeRow, day: int, day_date: date, body: str
         f"level: {loop_support.level_of_day(day)}",
         f"audio_url: {audio_url or ''}",
         f"status: {status}",
-        f"generated_by: {gen_model}@openrouter",
+        f"generated_by: {loop_support.model_label(gen_model)}",
         f"verified_by: {verified_by}",
     ]
     if cost_usd is not None:
@@ -734,6 +734,8 @@ class Loop:
             self.say("preflight: VERIFY_MODEL2 equals VERIFY_MODEL; dropping the duplicate lane")
             second = ""
         self.models["verify2"] = second or None
+        if self.live and any(loop_support.cli_agent(m or "") for m in self.models.values()):
+            raise FailRun("local_model_in_live")
         # Prefiltered verifier lanes: a verifier sharing the gen vendor never
         # runs, and the front-matter's verified_by lists exactly these.
         self.verifiers = []
@@ -770,7 +772,7 @@ class Loop:
         self.post.write_text(
             compose_post(row, self.day, day_date, body, description, "pass", None,
                          self.models["gen"],
-                         ", ".join(f"{model}@openrouter" for _, model in self.verifiers),
+                         ", ".join(loop_support.model_label(model) for _, model in self.verifiers),
                          self.cost_usd),
             encoding="utf-8",
         )

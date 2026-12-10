@@ -82,6 +82,8 @@ POST>>>"""
 
 
 def call_model(model: str, prompt: str, api_key: str) -> tuple[str, dict | None]:
+    if loop_support.cli_agent(model):
+        return loop_support.cli_complete(model, prompt), None
     url, timeout = loop_support.chat_endpoint(os.environ)
     body = json.dumps({
         "model": model,
@@ -142,7 +144,7 @@ def main(argv=None) -> int:
         usage = None
     else:
         api_key = os.environ.get("OPENROUTER_API_KEY")
-        if not api_key:
+        if not api_key and not loop_support.cli_agent(model):
             print("verify-post: OPENROUTER_API_KEY not set", file=sys.stderr)
             return TRANSPORT
         try:
