@@ -67,7 +67,7 @@ def build_prompt(persona: str, row: loop_support.ThemeRow, day: int, is_sunday: 
 - 輸出「一個完整 Markdown 檔案」，第一行是 `---` front-matter，其中只需正確填 `description:`（約 50 字繁體中文，說明本篇內容）；其他 front-matter 欄位引擎會重寫，內容可留最簡。
 - 導言 1–2 句繁體中文＋`<!-- more -->`。
 - `## 日文文章：{row.title_ja}`：正文 {lo}–{hi} 字（reading-locked 計數；目標 {target} 字，超過 {hi} 字會被退件），每個漢字一律 `<ruby>漢字<rp>（</rp><rt>かんじ</rt><rp>）</rp></ruby>` 標音；ruby 的 base（`<ruby>` 到 `<rp>` 之間）只能是一個漢字詞（可含詞內假名，如「当たり前」），助詞、標點、其他詞一律放在 ruby 之外，`<rt>` 內只寫該詞的平假名讀音；每段日文後緊跟 blockquote `<span lang="zh-Hant" data-translation>…</span>` 繁體中譯。
-- `## 背誦段`：緊接在日文文章之後，從正文逐字複製連續 2–3 句寫成一個段落（60–100 字，reading-locked 計數），必須包含至少一個「重點文法」的原句，能同時涵蓋兩個文法的段落優先；ruby 標音必須與正文一字不差。段落後緊跟一個 blockquote `<span lang="zh-Hant" data-translation>…</span>` 繁體中譯。
+- `## 背誦段`：緊接在日文文章之後，從正文逐字複製連續 2–3 句寫成一個段落（60–100 字，reading-locked 計數，以 70–90 字為目標，超出 60–100 會被退件），必須包含至少一個「重點文法」的原句，能同時涵蓋兩個文法的段落優先；ruby 標音必須與正文一字不差。段落後緊跟一個 blockquote `<span lang="zh-Hant" data-translation>…</span>` 繁體中譯。
 - 日文正文之外（標題、導言、背誦段中譯、單字卡、文法、寫作提示）的解說用繁體中文。
 - `## 重點單字`：從正文挑 3–5 個值得學的單字，每個一張 `### ` 卡片（標題只寫該詞，含 ruby，不加編號），卡片內是頂層 `- 欄位：內容` 列表，欄位依序如下：
   - 讀音、解釋、原句中的意思、核心意思、常見搭配／句型框架、語感／語域、自然例句、造句模板、回想題（每張必備）
