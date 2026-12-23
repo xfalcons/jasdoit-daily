@@ -18,11 +18,16 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 R2_PREFIX = "audio/"
 VOICE = "ja-JP-NanamiNeural"
 ANCHOR_RE = re.compile(r"Day\s*1\s*=\s*(\d{4})-(\d{2})-(\d{2})")
+# Schedule anchors written in the theme table, e.g. "Day 1 = 2026-12-07"
+# and, after the 2026-12 pause, "Day 5 = 2026-12-25". Only the first
+# occurrence of each day counts, so later prose cannot move an anchor.
+SCHEDULE_ANCHOR_RE = re.compile(r"Day\s*(\d{1,3})\s*=\s*(\d{4})-(\d{2})-(\d{2})")
 DAY_FM_RE = re.compile(r"^day:\s*(\d+)\s*$", re.M)
 
 
@@ -239,6 +244,56 @@ def theme_anchor(theme_text: str) -> tuple[int, int, int]:
     return int(m.group(1)), int(m.group(2)), int(m.group(3))
 
 
+def theme_anchors(theme_text: str) -> dict[int, date]:
+    """All `Day N = YYYY-MM-DD` schedule anchors in the theme table.
+
+    The series paused after Day 4, so the table carries two anchors:
+    Day 1 (the original 2026-12-07 start, covering the published
+    Day 1-4) and Day 5 (the 2026-12-25 resume). A table with only a
+    Day 1 anchor keeps the old single-anchor behaviour."""
+    anchors: dict[int, date] = {}
+    for m in SCHEDULE_ANCHOR_RE.finditer(theme_text):
+        day = int(m.group(1))
+        if day not in anchors:
+            anchors[day] = date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    if 1 not in anchors:
+        raise ValueError("no 'Day 1 = YYYY-MM-DD' anchor in the theme table")
+    ordered = sorted(anchors.items())
+    for (prev_day, prev_date), (day, when) in zip(ordered, ordered[1:]):
+        if when < prev_date + timedelta(days=day - prev_day):
+            raise ValueError(
+                f"schedule anchor Day {day} = {when} is before Day {prev_day} "
+                f"anchor {prev_date} plus {day - prev_day} days; "
+                "update or remove the stale anchor")
+    return anchors
+
+
+def date_of_day(day: int, anchors: dict[int, date]) -> date:
+    """Publish date of a day: the latest anchor at or before it, plus
+    the offset from that anchor day. Days before the resume anchor
+    keep their original dates; the pause gap belongs to no day."""
+    anchor_day = max((d for d in anchors if d <= day), default=None)
+    if anchor_day is None:
+        raise ValueError(f"no schedule anchor at or before day {day}")
+    return anchors[anchor_day] + timedelta(days=day - anchor_day)
+
+
+def day_of_date(when: date, anchors: dict[int, date]) -> int | None:
+    """Inverse of date_of_day; None for dates before Day 1 and for
+    dates inside a pause gap between two anchors."""
+    ordered = sorted(anchors.items())
+    for i, (anchor_day, anchor_date) in enumerate(ordered):
+        if when < anchor_date:
+            return None
+        next_anchor = ordered[i + 1] if i + 1 < len(ordered) else None
+        day = anchor_day + (when - anchor_date).days
+        if next_anchor is None or day < next_anchor[0]:
+            return day
+        if when < next_anchor[1]:
+            return None  # pause gap: no day is scheduled here
+    return None
+
+
 def phase_of_day(day: int) -> int:
     return (day - 1) // 10 + 1
 
@@ -252,8 +307,9 @@ def length_band(day: int) -> tuple[int, int]:
 
 
 def level_of_day(day: int) -> str:
-    """JLPT level a day's post targets: N3 through day 40, N2 after."""
-    return "N3" if day <= 40 else "N2"
+    """JLPT level a day's post targets: N3 for all 100 days (operator
+    decision 2026-12-24; only the length band still grows)."""
+    return "N3"
 
 
 @dataclass(frozen=True)

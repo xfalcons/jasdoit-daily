@@ -42,7 +42,7 @@ import sys
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo
@@ -208,10 +208,12 @@ def resolve_arming(args, env) -> tuple[bool, str]:
     return False, "default"
 
 
-def resolve_day(args, env, now: datetime, anchor: tuple[int, int, int]) -> tuple[int | None, bool]:
+def resolve_day(args, env, now: datetime, anchors) -> tuple[int | None, bool]:
     """(day, schedule_noop). Explicit days must already be past in Taipei
     (amendment 12); the scheduled default may be today; the schedule noops
-    past day 100 or before day 1."""
+    past day 100, before day 1, and inside the pause gap between the
+    Day 1 and Day 5 schedule anchors. `anchors` is the theme table's
+    anchor dict (a Day 1 tuple is still accepted)."""
     raw = args.day
     if raw is None:
         raw_str = env.get("LOOP_DAY", "").strip()
@@ -220,15 +222,16 @@ def resolve_day(args, env, now: datetime, anchor: tuple[int, int, int]) -> tuple
                 raw = int(raw_str)
             except ValueError:
                 raise UsageError(f"LOOP_DAY is not an integer: {raw_str!r}")
-    anchor_date = date(*anchor)
+    if isinstance(anchors, tuple):
+        anchors = {1: date(*anchors)}
     if raw is None:
-        day = (now.date() - anchor_date).days + 1
-        return (day, True) if day > 100 or day < 1 else (day, False)
+        day = loop_support.day_of_date(now.date(), anchors)
+        return (day, True) if day is None or day > 100 or day < 1 else (day, False)
     if raw < 1:
         raise UsageError(f"day must be a positive integer, got {raw}")
     if raw > 100:
         raise UsageError(f"day {raw} is beyond the 100-day table")
-    day_date = anchor_date + timedelta(days=raw - 1)
+    day_date = loop_support.date_of_day(raw, anchors)
     if day_date >= now.date():
         raise UsageError(
             f"day {raw} ({day_date}) is not in the past in Asia/Taipei (today {now.date()})"
@@ -714,8 +717,8 @@ class Loop:
         }
 
     def execute(self, theme_text: str) -> None:
-        anchor = loop_support.theme_anchor(theme_text)
-        day_date = date(*anchor) + timedelta(days=self.day - 1)
+        day_date = loop_support.date_of_day(
+            self.day, loop_support.theme_anchors(theme_text))
 
         self.stage("select")
         if self.live and any(self.env.get(key) for key in FAKE_PATH_KEYS):
@@ -1225,7 +1228,7 @@ def run_engine(args, env, out=sys.stdout, repo_root: Path | None = None,
     theme_path = repo_root / "aidd-docs" / "references" / "japanese-theme-rotation.md"
     try:
         theme_text = theme_path.read_text(encoding="utf-8")
-        anchor = loop_support.theme_anchor(theme_text)
+        anchor = loop_support.theme_anchors(theme_text)
     except (OSError, ValueError) as exc:
         print(f"daily-loop: {exc}", file=sys.stderr)
         return 1, None

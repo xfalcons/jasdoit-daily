@@ -290,10 +290,7 @@ def main(argv=None) -> int:
     if row is None:
         print(f"generate-post: no filled theme row for day {args.day}", file=sys.stderr)
         return 1
-    anchor = loop_support.theme_anchor(theme)
-    from datetime import date, timedelta
-
-    day_date = date(*anchor) + timedelta(days=args.day - 1)
+    day_date = loop_support.date_of_day(args.day, loop_support.theme_anchors(theme))
     digest_lines = []
     if args.digest and args.digest.is_file():
         for post in json.loads(args.digest.read_text(encoding="utf-8"))["posts"]:

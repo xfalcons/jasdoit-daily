@@ -53,6 +53,9 @@ COUNT_RE = re.compile("[㐀-鿿々\U00020000-\U000323af豈-﫿ぁ-ゖァ-ヺー]
 DAY_STEM_RE = re.compile(r"day-(\d{3})-([a-z0-9-]+)")
 MORE_MARKER = "<!-- more -->"
 THEME_RE = re.compile(r"Day\s*1\s*=\s*(\d{4})-(\d{2})-(\d{2})")
+# Schedule anchors ("Day 1 = ...", "Day 5 = ..." after the 2026-12
+# pause); mirrors loop_support.SCHEDULE_ANCHOR_RE.
+SCHEDULE_ANCHOR_RE = re.compile(r"Day\s*(\d{1,3})\s*=\s*(\d{4})-(\d{2})-(\d{2})")
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 LIST_LINE_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s")
 FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
@@ -150,7 +153,8 @@ RECITATION_BAND = (60, 100)  # reading-locked characters: two or three sentences
 LENGTH_MAX_TOLERANCE_PCT = 10  # operator decision 2026-11-23: day-020 live run died at 305/300; gate passes up to this percent over the band maximum
 
 
-# Mirrors loop_support.length_band and level_of_day; tests assert they agree.
+# Mirrors loop_support.length_band, level_of_day and the schedule-anchor
+# date mapping; tests assert they agree.
 def length_band(day: int) -> tuple[int, int]:
     if day <= 40:
         return 250, 300
@@ -160,8 +164,38 @@ def length_band(day: int) -> tuple[int, int]:
 
 
 def level_of_day(day: int) -> str:
-    """JLPT level a day's post targets: N3 through day 40, N2 after."""
-    return "N3" if day <= 40 else "N2"
+    """JLPT level a day's post targets: N3 for all 100 days."""
+    return "N3"
+
+
+def parse_theme_anchors(theme_text: str) -> dict:
+    """All `Day N = YYYY-MM-DD` anchors; first occurrence of each day."""
+    anchors = {}
+    for m in SCHEDULE_ANCHOR_RE.finditer(theme_text):
+        day = int(m.group(1))
+        if day not in anchors:
+            anchors[day] = date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    if 1 not in anchors:
+        raise ValueError("no 'Day 1 = YYYY-MM-DD' anchor in the theme table")
+    ordered = sorted(anchors.items())
+    for (prev_day, prev_date), (day, when) in zip(ordered, ordered[1:]):
+        if when < prev_date + timedelta(days=day - prev_day):
+            raise ValueError(
+                f"schedule anchor Day {day} = {when} is before Day {prev_day} "
+                f"anchor {prev_date} plus {day - prev_day} days; "
+                "update or remove the stale anchor")
+    return anchors
+
+
+def date_of_day(day: int, anchors) -> date:
+    """Publish date of a day from the latest anchor at or before it.
+    `anchors` may be a plain date (single Day 1 anchor, old callers)."""
+    if isinstance(anchors, date):
+        anchors = {1: anchors}
+    anchor_day = max((d for d in anchors if d <= day), default=None)
+    if anchor_day is None:
+        raise ValueError(f"no schedule anchor at or before day {day}")
+    return anchors[anchor_day] + timedelta(days=day - anchor_day)
 
 
 # --- post parsing -----------------------------------------------------------
@@ -254,7 +288,7 @@ def load_post(path: Path) -> Post:
     )
 
 
-def contract_issues(post: Post, anchor: date) -> tuple:
+def contract_issues(post: Post, anchor) -> tuple:
     issues = [ev("observation", d) for d in post.fm_issues]
     day = None
 
@@ -302,7 +336,7 @@ def contract_issues(post: Post, anchor: date) -> tuple:
     elif not level:
         mismatch("level", "<nonempty>", level)
 
-    expected_date = anchor + timedelta(days=day - 1) if day is not None else None
+    expected_date = date_of_day(day, anchor) if day is not None else None
     raw_dt = scalars.get("date")
     observed_date = None
     if raw_dt:
@@ -314,7 +348,7 @@ def contract_issues(post: Post, anchor: date) -> tuple:
                 continue
     if expected_date is None or observed_date != expected_date:
         issues.append(ev("observation",
-                         f"date: expected {expected_date} (theme Day 1 anchor + day - 1), observed {raw_dt!r}",
+                         f"date: expected {expected_date} (theme schedule anchors), observed {raw_dt!r}",
                          field="date", expected=str(expected_date), observed=raw_dt))
     return issues, day
 
@@ -964,7 +998,7 @@ def replay_gold(annotator_bytes: bytes, members: Sequence[GoldMember]):
 # --- post evaluation ----------------------------------------------------------
 
 
-def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequence[dict]) -> dict:
+def evaluate_post(post: Post, ann_path: Path, anchor, gold_issues: Sequence[dict]) -> dict:
     results = {}
 
     contract, day = contract_issues(post, anchor)
@@ -1173,7 +1207,7 @@ def evaluate_post(post: Post, ann_path: Path, anchor: date, gold_issues: Sequenc
         results["recitation.grammar"] = blocked("recitation.grammar", "sections.required")
 
     writing = by_kind.get("writing", [])
-    expected_date = anchor + timedelta(days=post.day - 1)
+    expected_date = date_of_day(post.day, anchor)
     is_sunday = expected_date.weekday() == 6
     if day is None:
         results["writing.sunday"] = blocked("writing.sunday", "post.contract")
@@ -1413,10 +1447,10 @@ def main(argv: Sequence[str]) -> int:
             theme_bytes = theme_path.read_bytes()
         except OSError as exc:
             raise ExecutionError(f"cannot read theme schedule {theme_path}: {exc}")
-        m = THEME_RE.search(theme_bytes.decode("utf-8", errors="replace"))
-        if not m:
+        try:
+            anchor = parse_theme_anchors(theme_bytes.decode("utf-8", errors="replace"))
+        except ValueError:
             raise ExecutionError(f"no 'Day 1 = YYYY-MM-DD' anchor in {theme_path}")
-        anchor = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
 
         posts = []
         for path in post_paths:

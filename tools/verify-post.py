@@ -5,7 +5,7 @@ Usage:
     python tools/verify-post.py POST [--digest PATH]
 
 Condensed form of the manual day-15..18 review prompts, plus the
-JLPT-level appropriateness item (N3 or N2 per level_of_day) (Ruling A: a completed verifier PASS closes the
+JLPT-level appropriateness item (N3 for every day, per level_of_day) (Ruling A: a completed verifier PASS closes the
 n3_vocabulary seam for this run), the repetition item against the
 previous five titles (amendment 17), and the naturalness
 item (2026-11-24: would a Japanese native actually use this sentence?).

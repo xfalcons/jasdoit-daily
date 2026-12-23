@@ -70,7 +70,7 @@ class BuildPromptTest(unittest.TestCase):
         self.assertIn("（ビジネス）用 JLPT N3 程度", sunday)
         self.assertIn("## 背誦段", sunday)
         late = generate_post.build_prompt("PERSONA", row, 71, False, "GOLD", [])
-        self.assertIn("難度 N2", late)
+        self.assertIn("難度 N3", late)  # all 100 days stay N3; only length grows
         self.assertIn("350–400 字", late)
         self.assertIn("JMdict", sunday)
 

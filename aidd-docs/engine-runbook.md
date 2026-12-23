@@ -1,5 +1,7 @@
 # 引擎操作手冊（daily-loop engine runbook）
 
+> **狀態（2026-12-24）：** `.github/workflows/daily-loop.yml` 已刪除，本手冊描述的排程發布流程已停用。現行每日發布方式見 [`daily-publishing.md`](daily-publishing.md)；以下內容僅供本機檢查與舊 engine 排查參考。
+
 對象：operator（你）。引擎 = `tools/daily-loop.py` ＋ `tools/generate-post.py`／`verify-post.py`／`tts-upload.py`／`loop_support.py` ＋ `.github/workflows/daily-loop.yml`。規格見 `aidd-docs/plans/agent-loop-design.md`（含 2026-11-21 解釋備註）；流程架構與各階段 actor（誰寫初稿、誰校稿、誰審批、誰訂正）見 `aidd-docs/engine-loop-architecture.md`。
 
 核心安全屬性：dry-run 一律零寫入（只在 temp sandbox 跑全流程）；live 才會 commit／push／上傳 R2；引擎永不改已發布的貼文（同 day 已存在 → noop）。

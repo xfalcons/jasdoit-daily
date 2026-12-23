@@ -126,11 +126,9 @@ class AudioKeyTest(unittest.TestCase):
 
 
 class LevelAndLengthTest(unittest.TestCase):
-    def test_level_switches_to_n2_after_day_40(self):
-        self.assertEqual(loop_support.level_of_day(1), "N3")
-        self.assertEqual(loop_support.level_of_day(40), "N3")
-        self.assertEqual(loop_support.level_of_day(41), "N2")
-        self.assertEqual(loop_support.level_of_day(100), "N2")
+    def test_level_is_n3_for_all_100_days(self):
+        for day in (1, 40, 41, 70, 100):
+            self.assertEqual(loop_support.level_of_day(day), "N3", day)
 
     def test_length_bands(self):
         self.assertEqual(loop_support.length_band(40), (250, 300))
@@ -146,6 +144,13 @@ class LevelAndLengthTest(unittest.TestCase):
         for day in range(1, 101):
             self.assertEqual(gate.length_band(day), loop_support.length_band(day), day)
             self.assertEqual(gate.level_of_day(day), loop_support.level_of_day(day), day)
+        anchors = loop_support.theme_anchors(
+            "Day 1 = 2026-12-07\nDay 5 = 2026-12-25\n")
+        self.assertEqual(gate.parse_theme_anchors(
+            "Day 1 = 2026-12-07\nDay 5 = 2026-12-25\n"), anchors)
+        for day in range(1, 101):
+            self.assertEqual(gate.date_of_day(day, anchors),
+                             loop_support.date_of_day(day, anchors), day)
 
 
 class ThemeRowTest(unittest.TestCase):
@@ -155,6 +160,38 @@ class ThemeRowTest(unittest.TestCase):
         self.assertEqual(row.title_ja, "小さな勝利を祝う")
         self.assertEqual(row.focus, "慶祝小勝利，續航的燃料")
         self.assertIsNone(loop_support.parse_theme_row(theme, 101))
+
+    def test_schedule_anchors_with_pause(self):
+        from datetime import date
+        theme = (ROOT / "aidd-docs" / "references"
+                 / "japanese-theme-rotation.md").read_text(encoding="utf-8")
+        anchors = loop_support.theme_anchors(theme)
+        self.assertEqual(anchors, {1: date(2026, 12, 7), 5: date(2026, 12, 25)})
+        # Published days keep their dates; Day 5 resumes shifted.
+        self.assertEqual(loop_support.date_of_day(1, anchors), date(2026, 12, 7))
+        self.assertEqual(loop_support.date_of_day(4, anchors), date(2026, 12, 10))
+        self.assertEqual(loop_support.date_of_day(5, anchors), date(2026, 12, 25))
+        self.assertEqual(loop_support.date_of_day(10, anchors), date(2026, 12, 30))
+        self.assertEqual(loop_support.date_of_day(100, anchors), date(2027, 3, 30))
+        self.assertEqual(loop_support.day_of_date(date(2026, 12, 10), anchors), 4)
+        self.assertIsNone(loop_support.day_of_date(date(2026, 12, 11), anchors))
+        self.assertIsNone(loop_support.day_of_date(date(2026, 12, 24), anchors))
+        self.assertEqual(loop_support.day_of_date(date(2026, 12, 25), anchors), 5)
+        self.assertEqual(loop_support.day_of_date(date(2027, 3, 30), anchors), 100)
+        self.assertIsNone(loop_support.day_of_date(date(2026, 12, 6), anchors))
+
+    def test_single_anchor_table_keeps_old_mapping(self):
+        from datetime import date
+        theme = (ROOT / "tests" / "fixtures" / "japanese-theme-rotation.md").read_text(encoding="utf-8")
+        anchors = loop_support.theme_anchors(theme)
+        # The fixture table also pins its Day 100 endpoint; a consistent
+        # endpoint anchor leaves the single-anchor mapping unchanged.
+        self.assertEqual(anchors, {1: date(2026, 11, 4), 100: date(2027, 2, 11)})
+        self.assertEqual(loop_support.date_of_day(19, anchors), date(2026, 11, 22))
+        with self.assertRaises(ValueError):
+            loop_support.theme_anchors(
+                "Day 1 = 2026-12-07\nDay 5 = 2026-12-25\nDay 100 = 2027-03-16\n")
+        self.assertEqual(loop_support.day_of_date(date(2026, 11, 22), anchors), 19)
 
     def test_anchor_and_phase(self):
         theme = (ROOT / "tests" / "fixtures" / "japanese-theme-rotation.md").read_text(encoding="utf-8")
