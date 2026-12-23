@@ -3,18 +3,32 @@
 
 Posts from Day 5 on carry a local front-matter audio_url such as
 `/jasdoit-daily/audio/day-005.mp3`. The mp3 is not committed and does
-not live on R2: pages.yml runs this after the Hexo build, so the file
-is generated into `public/audio/` and deployed with the site. Day 1-4
-keep their external R2 audio_url and are skipped here.
+not live on R2: `npm run build` runs this after `hexo generate` (the
+existing pages.yml is unchanged; the GitHub App integration cannot
+edit workflow files), so the file is generated into `public/audio/`
+and deployed with the site. Day 1-4 keep their external R2 audio_url
+and are skipped here.
 
 Spoken text is the reading-locked extraction shared with the engine
 (tools/loop_support.extract_spoken: ruby replaced by its <rt> reading),
-rendered with loop_support.VOICE via edge-tts. Rendered files are kept
-in a cache directory with a spoken-text sha256 sidecar, so an unchanged
-post reuses its mp3 across builds (CI caches the directory); a changed
-spoken text re-renders. Each render gets one retry, renders to a temp
-file first, and any selected post that cannot render fails the build
-loudly instead of shipping a page with a dead player.
+rendered with loop_support.VOICE via edge-tts. edge-tts is bootstrapped
+on demand: only when a render is actually needed and the package is
+not importable, it is pip-installed into the repo-local `.audio-deps/`
+directory. Zero selected posts, local cache hits and live-site reuse
+never install anything.
+
+Rendered files are kept in a cache directory with a spoken-text sha256
+sidecar, and the sidecar is deployed next to the mp3. CI has no cache
+step, so on a local cache miss the previous deploy is consulted first:
+if the live site's `audio/day-NNN.mp3.sha256` matches the current
+spoken text, its mp3 is downloaded and reused instead of re-rendering
+every earlier article on each deploy. Any live-fetch or validation
+failure falls through to rendering. Each render gets one retry,
+renders to a temp file first, and any selected post that cannot render
+fails the build loudly instead of shipping a page with a dead player.
+
+Live reuse base URL defaults to the production site; override with
+BUILD_AUDIO_LIVE_BASE, disable with BUILD_AUDIO_NO_LIVE_CACHE=1.
 
 Usage:
     python tools/build-audio.py [--posts-dir DIR] [--cache-dir DIR]
@@ -27,10 +41,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib
 import os
 import re
 import shutil
+import subprocess
 import sys
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,6 +59,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # future root change only edits posts, but the file name is fixed.
 LOCAL_AUDIO_RE = re.compile(r"^/(?:[^/]+/)?audio/(day-(\d{3})\.mp3)$")
 AUDIO_URL_RE = re.compile(r"^audio_url:\s*(.+?)\s*$", re.M)
+EDGE_TTS_REQUIREMENT = "edge-tts==7.3.1"
+DEPS_DIR = REPO_ROOT / ".audio-deps"
+LIVE_BASE_DEFAULT = "https://xfalcons.github.io/jasdoit-daily/audio"
 
 
 class BuildAudioError(Exception):
@@ -95,8 +115,45 @@ def select_posts(posts_dir: Path) -> list[SelectedPost]:
     return selected
 
 
+def ensure_edge_tts():
+    """Import edge_tts, bootstrapping it into .audio-deps/ if needed.
+
+    Only called when a render is actually required, so builds with
+    nothing to render never pip-install anything."""
+    try:
+        import edge_tts
+        return edge_tts
+    except ImportError:
+        pass
+    deps = str(DEPS_DIR)
+    if deps not in sys.path:
+        sys.path.insert(0, deps)
+    try:
+        import edge_tts
+        return edge_tts
+    except ImportError:
+        pass
+    print(f"build-audio: installing {EDGE_TTS_REQUIREMENT} into {DEPS_DIR}",
+          file=sys.stderr)
+    proc = subprocess.run(
+        [sys.executable, "-m", "pip", "install",
+         "--disable-pip-version-check", "--target", deps,
+         EDGE_TTS_REQUIREMENT])
+    if proc.returncode != 0:
+        raise BuildAudioError(
+            f"pip install {EDGE_TTS_REQUIREMENT} failed "
+            f"(exit {proc.returncode})")
+    importlib.invalidate_caches()
+    try:
+        import edge_tts
+        return edge_tts
+    except ImportError as exc:
+        raise BuildAudioError(
+            f"edge_tts still not importable after install: {exc}") from exc
+
+
 def render_with_edge_tts(spoken: str, out: Path) -> None:
-    import edge_tts
+    edge_tts = ensure_edge_tts()
 
     # edge-tts does not pick the proxy up from the environment for its
     # websocket; pass it explicitly. Unset in CI, where it connects
@@ -110,20 +167,82 @@ def render_with_edge_tts(spoken: str, out: Path) -> None:
         connect_timeout=20, receive_timeout=180).save(str(out)))
 
 
+def live_base_url() -> str | None:
+    if os.environ.get("BUILD_AUDIO_NO_LIVE_CACHE") == "1":
+        return None
+    base = os.environ.get("BUILD_AUDIO_LIVE_BASE", LIVE_BASE_DEFAULT)
+    return base.rstrip("/") or None
+
+
+def fetch_bytes(url: str, timeout: float = 20) -> bytes:
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "jasdoit-daily build-audio"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def plausible_mp3(data: bytes) -> bool:
+    if len(data) < 3:
+        return False
+    if data.startswith(b"ID3"):
+        return True
+    # MPEG audio frame sync: 11 set bits at the start of a frame.
+    return data[0] == 0xFF and (data[1] & 0xE0) == 0xE0
+
+
+def try_live_cache(post: SelectedPost, key: str, cache_dir: Path,
+                   fetcher=None) -> bool:
+    """Reuse the previous deploy's mp3 when its deployed sidecar hash
+    matches the current spoken text. Any failure returns False so the
+    caller renders instead; this never fails the build by itself."""
+    base = live_base_url()
+    if base is None:
+        return False
+    fetcher = fetcher or fetch_bytes
+    sidecar_url = f"{base}/{post.filename}.sha256"
+    mp3_url = f"{base}/{post.filename}"
+    try:
+        live_key = fetcher(sidecar_url).decode("utf-8").strip()
+        if live_key != key:
+            print(f"build-audio: {post.filename} live sidecar hash "
+                  "differs; rendering", file=sys.stderr)
+            return False
+        data = fetcher(mp3_url)
+        if not plausible_mp3(data):
+            print(f"build-audio: {post.filename} live mp3 failed "
+                  "validation; rendering", file=sys.stderr)
+            return False
+    except Exception as exc:
+        print(f"build-audio: {post.filename} live cache unavailable "
+              f"({exc}); rendering", file=sys.stderr)
+        return False
+    mp3 = cache_dir / post.filename
+    tmp = cache_dir / (post.filename + ".live.tmp.mp3")
+    tmp.write_bytes(data)
+    os.replace(tmp, mp3)
+    (cache_dir / (post.filename + ".sha256")).write_text(
+        key + "\n", encoding="utf-8")
+    return True
+
+
 def cache_key(spoken: str) -> str:
     # Voice is part of the key so a voice change re-renders everything.
     return loop_support.sha256_hex(loop_support.VOICE + "\n" + spoken)
 
 
-def ensure_cached(post: SelectedPost, spoken: str, cache_dir: Path, renderer) -> tuple[Path, bool]:
-    """(cached mp3, reused?). Renders via `renderer(spoken, out)` with
-    one retry when the sidecar hash does not match the spoken text."""
+def ensure_cached(post: SelectedPost, spoken: str, cache_dir: Path, renderer,
+                  live_fetcher=None) -> tuple[Path, bool]:
+    """(cached mp3, reused?). Reuses the local cache, then the live
+    site's deployed mp3, and only then renders via
+    `renderer(spoken, out)` with one retry."""
     cache_dir.mkdir(parents=True, exist_ok=True)
     mp3 = cache_dir / post.filename
     sidecar = cache_dir / (post.filename + ".sha256")
     key = cache_key(spoken)
     if (mp3.is_file() and mp3.stat().st_size > 0 and sidecar.is_file()
             and sidecar.read_text(encoding="utf-8").strip() == key):
+        return mp3, True
+    if try_live_cache(post, key, cache_dir, fetcher=live_fetcher):
         return mp3, True
     tmp = cache_dir / (post.filename + ".tmp.mp3")
     last_exc = None
@@ -145,7 +264,7 @@ def ensure_cached(post: SelectedPost, spoken: str, cache_dir: Path, renderer) ->
 
 
 def build_audio(posts_dir: Path, cache_dir: Path, out_dir: Path,
-                renderer=None) -> list[Path]:
+                renderer=None, live_fetcher=None) -> list[Path]:
     """Render/copy every selected post's mp3 into out_dir."""
     renderer = renderer or render_with_edge_tts
     built = []
@@ -163,10 +282,16 @@ def build_audio(posts_dir: Path, cache_dir: Path, out_dir: Path,
             print(f"build-audio: {post.path.name}: UNANNOTATED KANJI "
                   f"(TTS still guesses): {''.join(result.unannotated_kanji)}",
                   file=sys.stderr)
-        cached, reused = ensure_cached(post, result.spoken, cache_dir, renderer)
+        cached, reused = ensure_cached(
+            post, result.spoken, cache_dir, renderer,
+            live_fetcher=live_fetcher)
         out_dir.mkdir(parents=True, exist_ok=True)
         out = out_dir / post.filename
         shutil.copyfile(cached, out)
+        # Deploy the sidecar next to the mp3 so the next build (which
+        # starts with an empty cache in CI) can reuse this file.
+        shutil.copyfile(cache_dir / (post.filename + ".sha256"),
+                        out_dir / (post.filename + ".sha256"))
         print(f"build-audio: {'reused' if reused else 'rendered'} "
               f"{post.filename} ({out.stat().st_size} bytes)")
         built.append(out)

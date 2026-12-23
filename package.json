@@ -10,7 +10,7 @@
     "version": "8.1.2"
   },
   "scripts": {
-    "build": "hexo generate",
+    "build": "hexo generate && python3 tools/build-audio.py",
     "preview": "hexo server --ip 127.0.0.1",
     "clean": "hexo clean"
   },

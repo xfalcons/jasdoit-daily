@@ -10,8 +10,9 @@
 ## 每日流程
 
 1. Muse 的排程工作（scheduled job）每天產生**一篇**文字文章，依主題表當天 row 撰寫，front-matter 的 `date` 用該 Day 的預定日期，`level: N3`，`audio_url: /jasdoit-daily/audio/day-NNN.mp3`（本機路徑，不上傳 R2、不 commit mp3 binary）。
-2. 文章 push 到 `main` 後，`.github/workflows/pages.yml` 建置 Hexo 網站，並在上傳前執行 `tools/build-audio.py`：挑出 `audio_url` 為本機路徑的文章，用 reading-locked 朗讀文字（ruby 換成 `<rt>` 讀音）以 `ja-JP-NanamiNeural`（edge-tts）產生 mp3 到 `public/audio/`，隨網站一起部署。外部 R2 網址的舊文章會被跳過。
-3. 已產生的 mp3 存在 `.audio-cache/`（GitHub Actions cache，key 依文章檔案 hash），朗讀文字沒變就不重產；文字改了會依 sidecar hash 自動重產。任一篇音檔產生失敗，build 直接失敗，不會部署出播放器壞掉的頁面。PR build 也會跑同一段，先擋下問題再 merge。
+2. 文章 push 到 `main` 後，既有的 `.github/workflows/pages.yml` 照舊執行 `npm ci`、`npm run build` 並部署 `public/`。`pages.yml` 本身不改：GitHub App integration 沒有 workflow 權限，改它會被 GitHub 回 403。音檔產生改掛在 `package.json` 的 build script：`hexo generate && python3 tools/build-audio.py`。`build-audio.py` 挑出 `audio_url` 為本機路徑的文章，用 reading-locked 朗讀文字（ruby 換成 `<rt>` 讀音）以 `ja-JP-NanamiNeural`（edge-tts）產生 mp3 到 `public/audio/`，隨網站一起部署。外部 R2 網址的舊文章會被跳過。
+3. edge-tts 只在真的需要渲染、且環境裡還沒裝時，才由 `build-audio.py` 用 pip 裝進 repo 本機的 `.audio-deps/`（已 gitignore）；沒有文章要渲染、或全部命中快取時，完全不安裝。
+4. 已產生的 mp3 存在 `.audio-cache/`，並附朗讀文字的 sha256 sidecar；sidecar 會跟 mp3 一起部署到網站的 `audio/` 目錄。CI 每次 build 的 cache 都是空的，所以 cache miss 時會先看線上網站：若 `audio/day-NNN.mp3.sha256` 與目前朗讀文字的 hash 相同，就直接下載線上既有的 mp3 重用，不必每次部署重產全部舊文章；hash 不同、抓不到或檔案不像 mp3 時，自動改為重新渲染（可用 `BUILD_AUDIO_LIVE_BASE` 改來源網址、`BUILD_AUDIO_NO_LIVE_CACHE=1` 停用）。任一篇音檔產生失敗，build 直接失敗，不會部署出播放器壞掉的頁面。
 
 ## 舊 engine 工具的定位
 
