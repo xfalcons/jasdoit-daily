@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-005-kimochihakotobanishinaitotsutawaranai",
+  "day": 5,
+  "post_sha256": "87e672bf5fcdaae14783996535d989c42f2d5261084d8d3cf447f01d7493801b",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 177,
+    "regions": 175,
+    "ok": 175,
+    "ok_contextual": 174,
+    "ok_attested": 1,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
