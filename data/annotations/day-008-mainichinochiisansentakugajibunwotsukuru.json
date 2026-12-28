@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-008-mainichinochiisansentakugajibunwotsukuru",
+  "day": 8,
+  "post_sha256": "816f3014afef6474f908b7e7be072c5c22046d86c4f1abed2d44cda8970390ff",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 186,
+    "regions": 185,
+    "ok": 185,
+    "ok_contextual": 180,
+    "ok_attested": 5,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
