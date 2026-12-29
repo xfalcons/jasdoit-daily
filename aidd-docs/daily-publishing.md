@@ -26,5 +26,5 @@ Kevin 選定的風格：手繪水彩速寫（鋼筆速寫線條、淡水彩上�
 - 配色沉穩（藍灰、墨色、土黃、橄欖綠，少量磚紅點綴），避免粉色、粉嫩感。
 - 一張圖最多一個主角（同一個人不可重複出現）；不適合有人時可以純場景。主角不需每篇都是男生，依主題決定。
 - 插圖放在文章 `<!-- more -->` 之後、日文文章標題之前，alt 文字用文章標題。
-- 檔案放 `source/images/day-NNN.svg`，文章以 `/jasdoit-daily/images/day-NNN.svg` 引用。GitHub connector 的 snapshot push 只收 UTF-8 文字檔，所以產生的圖先縮到 1280×720、轉 JPEG（quality 約 80）後 base64 內嵌成 SVG 文字檔再推送（不要用 webp 內嵌，Safari 會破圖）；目標 SVG 約 350 KB 以內。
+- 檔案放 `source/images/day-NNN.svg`，文章以 `/images/day-NNN.svg` 引用（Hexo 會自動加上 root `/jasdoit-daily/`，寫全路徑會變成重複的 `/jasdoit-daily/jasdoit-daily/...` 而破圖）。GitHub connector 的 snapshot push 只收 UTF-8 文字檔，所以產生的圖先縮到 1280×720、轉 JPEG（quality 約 80）後 base64 內嵌成 SVG 文字檔再推送（不要用 webp 內嵌，Safari 會破圖）；目標 SVG 約 350 KB 以內。
 - 插圖與文章同一次 push、Kevin 同樣只核准一次。插圖產生失敗時不要卡住文章：先發布文章並在回報中說明，之後補圖。
