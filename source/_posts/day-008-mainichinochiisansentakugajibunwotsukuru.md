@@ -21,6 +21,8 @@ description: "從起床、通勤到睡前的小選擇談成長的N3生活散文�
 
 <!-- more -->
 
+![毎日の小さな選択が自分をつくる 主題插圖](/jasdoit-daily/images/day-008.svg)
+
 ## 日文文章：毎日の小さな選択が自分をつくる
 
 <ruby>朝<rp>（</rp><rt>あさ</rt><rp>）</rp></ruby>、<ruby>目覚<rp>（</rp><rt>めざ</rt><rp>）</rp></ruby>ましが<ruby>鳴<rp>（</rp><rt>な</rt><rp>）</rp></ruby>ると、もう<ruby>五分<rp>（</rp><rt>ごふん</rt><rp>）</rp></ruby><ruby>寝<rp>（</rp><rt>ね</rt><rp>）</rp></ruby>たいと<ruby>思<rp>（</rp><rt>おも</rt><rp>）</rp></ruby>う。<ruby>以前<rp>（</rp><rt>いぜん</rt><rp>）</rp></ruby>は<ruby>二度寝<rp>（</rp><rt>にどね</rt><rp>）</rp></ruby>して、<ruby>慌<rp>（</rp><rt>あわ</rt><rp>）</rp></ruby>てて<ruby>家<rp>（</rp><rt>いえ</rt><rp>）</rp></ruby>を<ruby>出<rp>（</rp><rt>で</rt><rp>）</rp></ruby>ることが<ruby>多<rp>（</rp><rt>おお</rt><rp>）</rp></ruby>かった。<ruby>今<rp>（</rp><rt>いま</rt><rp>）</rp></ruby>は<ruby>起<rp>（</rp><rt>お</rt><rp>）</rp></ruby>きたらカーテンを<ruby>開<rp>（</rp><rt>あ</rt><rp>）</rp></ruby>け、<ruby>水<rp>（</rp><rt>みず</rt><rp>）</rp></ruby>を<ruby>飲<rp>（</rp><rt>の</rt><rp>）</rp></ruby>む。

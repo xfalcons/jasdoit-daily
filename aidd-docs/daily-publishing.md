@@ -17,3 +17,14 @@
 ## 舊 engine 工具的定位
 
 `tools/daily-loop.py`、`generate-post.py`、`verify-post.py`、`tts-upload.py` 等保留在本機檢查與手動 dry-run 用途，不再是發布路徑；`engine-runbook.md` 與 `engine-loop-architecture.md` 描述的是舊流程，操作前先看本文件。`tools/annotate-post.py` 與 `tools/gate-post.py` 仍是發布前的讀音與格式檢查工具。
+
+## 每日主題插圖（2026-12-29 起，Day 8 補圖、Day 9 起每天一張）
+
+Kevin 選定的風格：手繪水彩速寫（鋼筆速寫線條、淡水彩上色、留白、日常街景感），參考圖為 Kevin 提供的速寫作品照片（存於 Muse workspace 的 user media library，不進 repo）。規則：
+
+- 寬幅 16:9、無文字／字母／數字／簽名／標誌；不複製參考圖的建築、構圖或文字，只借畫風。
+- 配色沉穩（藍灰、墨色、土黃、橄欖綠，少量磚紅點綴），避免粉色、粉嫩感。
+- 一張圖最多一個主角（同一個人不可重複出現）；不適合有人時可以純場景。主角不需每篇都是男生，依主題決定。
+- 插圖放在文章 `<!-- more -->` 之後、日文文章標題之前，alt 文字用文章標題。
+- 檔案放 `source/images/day-NNN.svg`，文章以 `/jasdoit-daily/images/day-NNN.svg` 引用。GitHub connector 的 snapshot push 只收 UTF-8 文字檔，所以產生的 webp 先縮到 1280×720、壓縮（quality 約 72）後 base64 內嵌成 SVG 文字檔再推送；目標 SVG 約 150 KB 以內。
+- 插圖與文章同一次 push、Kevin 同樣只核准一次。插圖產生失敗時不要卡住文章：先發布文章並在回報中說明，之後補圖。
