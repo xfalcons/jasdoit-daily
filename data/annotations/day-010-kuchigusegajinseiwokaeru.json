@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-010-kuchigusegajinseiwokaeru",
+  "day": 10,
+  "post_sha256": "9f92234544f960737e413ffa459090d49790bfaa8828afff8a94d80d20cf167b",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 149,
+    "regions": 147,
+    "ok": 147,
+    "ok_contextual": 140,
+    "ok_attested": 7,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
