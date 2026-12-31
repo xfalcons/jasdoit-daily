@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-011-kanshakaraichinichiwohajimeyou",
+  "day": 11,
+  "post_sha256": "b83da084ba488a6f0e9d4fdfd115da770554093423c00f51e7e7fa6f58fe5011",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 191,
+    "regions": 171,
+    "ok": 171,
+    "ok_contextual": 162,
+    "ok_attested": 9,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
