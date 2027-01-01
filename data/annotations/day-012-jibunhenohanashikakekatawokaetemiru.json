@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-012-jibunhenohanashikakekatawokaetemiru",
+  "day": 12,
+  "post_sha256": "f367bedfea2b285db5e0ba0174147f5678c1a8da09bb166e876a87fc8ca181d1",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 164,
+    "regions": 164,
+    "ok": 164,
+    "ok_contextual": 155,
+    "ok_attested": 9,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
