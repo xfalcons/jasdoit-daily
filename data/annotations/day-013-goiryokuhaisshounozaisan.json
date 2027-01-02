@@ -1,0 +1,25 @@
+{
+  "tool": "annotate-post",
+  "schema": 1,
+  "post": "day-013-goiryokuhaisshounozaisan",
+  "day": 13,
+  "post_sha256": "18efc3b4a29cb58eb90fc624668e0707020b69526df5464b980ef05d447dda1c",
+  "sources": {
+    "python": "3.13.7",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "jamdict": "0.1a11.post2",
+    "jamdict_data": "1.5",
+    "pykakasi": "2.3.0"
+  },
+  "counts": {
+    "ruby": 159,
+    "regions": 159,
+    "ok": 159,
+    "ok_contextual": 157,
+    "ok_attested": 2,
+    "low_confidence": 0,
+    "divergent": 0
+  },
+  "findings": []
+}
